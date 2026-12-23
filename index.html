@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Nexans 5-skiftplan v0.52 -->
+<!-- Nexans 5-skiftplan v1.1 -->
 <html lang="no">
 <head>
     <meta charset="UTF-8">
@@ -469,6 +469,17 @@
         .vacation-inputs-line label {
             font-weight: 600;
             color: #cbd5e0;
+        }
+
+        .lang-select {
+            max-width: 250px;
+            background: #2d3139;
+            border: 1px solid #4a5568;
+            border-radius: 4px;
+            color: white;
+            padding: 7px 8px;
+            font-size: 13px;
+            font-weight: 700;
         }
 
         .drawer-tip {
@@ -1563,6 +1574,58 @@
             border-color: var(--on-accent);
             font-size: 10px;
             text-transform: uppercase;
+        }
+
+        /* Knappene skal aldri ligge over skiftene:
+           bred skjerm = egen stripe til høyre for månedene, smal skjerm = lav linje nederst */
+        @media (min-width: 700px) {
+            .floating-nav-dock {
+                right: 10px;
+            }
+
+            .nav-dock-btn {
+                width: 42px;
+                height: 42px;
+            }
+
+            .year-container {
+                padding-right: 62px;
+            }
+        }
+
+        @media (max-width: 699px) {
+            .floating-nav-dock {
+                left: 0;
+                right: 0;
+                bottom: 0;
+                flex-direction: row;
+                justify-content: center;
+                gap: 12px;
+                padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+                background: var(--dashboard-bg);
+                border-top: 1px solid var(--border-color);
+                box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.12);
+            }
+
+            .nav-dock-btn {
+                width: 64px;
+                height: 36px;
+                border-radius: 18px;
+                box-shadow: none;
+            }
+
+            .nav-dock-btn-today {
+                width: 96px;
+                font-size: 12px;
+            }
+
+            .year-container {
+                padding-bottom: calc(64px + env(safe-area-inset-bottom));
+            }
+
+            body.mark-freedays .floating-nav-dock {
+                display: none;
+            }
         }
 
         /* Temavelger */
@@ -2800,6 +2863,14 @@
             </div>
 
             <div class="drawer-field">
+                <label for="langSelect">Språk / Language</label>
+                <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+                    <option value="no">Norsk</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+
+            <div class="drawer-field">
                 <div class="drawer-inline">
                     <label class="checkbox-container">
                         <input type="checkbox" id="highlightHolidaysToggle" onchange="handleHighlightToggle()" checked>
@@ -2818,7 +2889,7 @@
             </div>
 
             <label class="checkbox-container" title="Fridagene vises automatisk hvert år">
-                <input type="checkbox" id="repeatTimeoffToggle" onchange="setTimeoffRepeat(this.checked)" checked>
+                <input type="checkbox" id="repeatTimeoffToggle" onchange="setTimeoffRepeat(this.checked)">
                 Gjenta hvert år
             </label>
             <span id="timeoffHint" class="timeoff-hint" style="display:none;"></span>
@@ -3351,7 +3422,7 @@
     <details open>
         <summary>Kom i gang</summary>
         <p>Trykk <b>«Lag ▾»</b> øverst og velg ditt skiftlag. Da blir kolonnen din uthevet, neste skift vises i toppfeltet, og timene regnes ut for deg. Velg «Vis bare mitt lag» for en ryddig visning på mobil.</p>
-        <p>Bla mellom år med ◀ ▶, eller trykk på året for å velge et annet. Knappen <b>«I dag»</b> nederst til høyre tar deg til dagens dato.</p>
+        <p>Bla mellom år med ◀ ▶, eller trykk på året for å velge et annet. Knappen <b>«I dag»</b> tar deg til dagens dato.</p>
     </details>
 
     <details>
@@ -3371,7 +3442,7 @@
         <summary>Fridager</summary>
         <p>Skriv uker (f.eks. <i>28-31</i>) og dager (f.eks. <i>24.12-2.1, 17.5</i>) under Fridager i menyen, eller trykk <b>«Merk fridager i kalenderen»</b> og trykk eller dra over datoene.</p>
         <p>Mens du merker, velger du nederst om dagene skal trekkes fra <b>Ferie</b>, <b>Xi-timer</b> eller <b>Avspasering</b>. Trykk på en merket dag igjen for å fjerne den. Du kan også bytte type ved å trykke på datoen.</p>
-        <p>«Gjenta hvert år» betyr at fridagene vises hvert år. Slå det av for fridager som bare gjelder det ene året.</p>
+        <p>Fridagene gjelder året du ser på. Slå på «Gjenta hvert år» for fridager som skal vises hvert år, f.eks. faste ferieuker.</p>
     </details>
 
     <details>
@@ -3390,7 +3461,7 @@
 
     <details>
         <summary>Overtid og ekstra timer</summary>
-        <p>Trykk på en dato og velg <b>«Legg til overtid / ekstra timer»</b>. Velg et helt overtidsskift eller et antall ekstra timer, og om timene utbetales eller går til avspasering. Timer til avspasering legges til avspaseringssaldoen.</p>
+        <p>Trykk på en dato og <b>➕ Ny</b> under «Overtid og ekstra timer». Velg et helt overtidsskift eller et antall ekstra timer, og om timene utbetales eller går til avspasering. Timer til avspasering legges til avspaseringssaldoen.</p>
     </details>
 
     <details>
@@ -3409,6 +3480,11 @@
         <summary>Kalenderfil og sikkerhetskopi</summary>
         <p><b>📅 Til kalender</b> lager en fil du kan importere i Google Kalender eller Outlook. Du velger selv hva som skal med: skift, overtid, hendelser og bursdager, fridager, notater og helligdager. Skift og hendelser med klokkeslett kan få varsel.</p>
         <p><b>Viktig:</b> Alt du legger inn, lagres bare i denne nettleseren på denne enheten. Tømmer du nettleserdata, forsvinner det. Ta <b>💾 sikkerhetskopi</b> av og til, og bruk den til å flytte alt til en annen nettleser, PC eller telefon.</p>
+    </details>
+
+    <details>
+        <summary>Språk</summary>
+        <p>Velg Norsk eller English under <b>Språk / Language</b> i menyen. Dataene dine er de samme på begge språk.</p>
     </details>
 
     <button type="button" class="m-btn btn-close btn-block" style="margin-top: 12px;" onclick="closeAllModals()">Lukk</button>
@@ -3496,7 +3572,7 @@
 <script>
     'use strict';
 
-    const APP_VERSION = '0.52';
+    const APP_VERSION = '1.1';
 
     /* ================= LAGRING =================
        localStorage kan være blokkert (f.eks. privat modus), så alt går via disse. */
@@ -3516,6 +3592,48 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    /* ---------- Språk (norsk standard, engelsk valgfritt) ----------
+       T('tekst') og T`tekst ${x}` gir norsk tekst uendret, eller engelsk fra EN når språket er engelsk.
+       Nøkkelen er den norske teksten, med {} der verdiene står. */
+    const LANG = (() => { try { return localStorage.getItem('nexans_lang') === 'en' ? 'en' : 'no'; } catch (e) { return 'no'; } })();
+    const EN = LANG === 'en' ? { "Januar": "January", "Februar": "February", "Mars": "March", "April": "April", "Mai": "May", "Juni": "June", "Juli": "July", "August": "August", "September": "September", "Oktober": "October", "November": "November", "Desember": "December", "jan": "Jan", "feb": "Feb", "mar": "Mar", "apr": "Apr", "mai": "May", "jun": "Jun", "jul": "Jul", "aug": "Aug", "sep": "Sep", "okt": "Oct", "nov": "Nov", "des": "Dec", "søn": "Sun", "man": "Mon", "tirs": "Tue", "ons": "Wed", "tors": "Thu", "fre": "Fri", "lør": "Sat", "søndag": "Sunday", "mandag": "Monday", "tirsdag": "Tuesday", "onsdag": "Wednesday", "torsdag": "Thursday", "fredag": "Friday", "lørdag": "Saturday", "{}. {} {}": "{} {} {}", "{}. {}": "{1} {0}", "{} {}.": "{} {}", "{} {}. {}": "{} {} {}", "i dag": "today", "i morgen": "tomorrow", "ukjent dato": "unknown date", "Nexans 5-skiftplan": "Nexans 5-shift plan", "Formiddag": "Morning", "Ettermiddag": "Afternoon", "Natt": "Night", "Formiddag helg": "Weekend morning", "Natt helg": "Weekend night", "Mitt skiftoppsett": "My shift setup", "Lag {}": "Team {}", "Alle lag": "All teams", "Mitt lag (som i kalenderen)": "My team (as in the calendar)", "Ingen fremheving": "No highlight", "<button type=\"button\" class=\"team-cell team-cell-all\" data-team=\"0\">Alle lag<\/button>": "<button type=\"button\" class=\"team-cell team-cell-all\" data-team=\"0\">All teams<\/button>", "Uke med {} ({})": "{} week ({})", "Friuke": "Week off", "Nexans 5-skift (standard)": "Nexans 5-shift (default)", "Helkontinuerlig 3-skift, 5 lag (8 t)": "Continuous 3-shift, 5 teams (8 h)", "Helkontinuerlig 3-skift": "Continuous 3-shift", "Dag/natt 12 t, 4 lag (2 dag, 2 natt, 4 fri)": "Day/night 12 h, 4 teams (2 days, 2 nights, 4 off)", "Dag/natt 12 timer": "Day/night 12 hours", "Dag": "Day", "2-skift, 2 lag (dag/kveld, man–fre)": "2-shift, 2 teams (day/evening, Mon–Fri)", "2-skift": "2-shift", "Dagtid, 1 lag (man–fre)": "Day work, 1 team (Mon–Fri)", "Dagtid": "Day work", "<option value=\"\">Velg en mal …<\/option>": "<option value=\"\">Choose a template …<\/option>", "Fri": "Off", "Nytt skift": "New shift", "{} skift og {} timer per syklus · snitt {} t per uke for hvert lag": "{} shifts and {} hours per cycle · average {} h per week for each team", "{} brukes på {} dager i syklusen. De blir fridager. Fjerne skiftet?": "{} is used on {} days in the cycle. They will become days off. Remove the shift?", "Koden er allerede i bruk.": "That code is already in use.", "Koden må være 1–3 bokstaver eller tall, f.eks. D, N2 eller KV.": "The code must be 1–3 letters or digits, e.g. D, N2 or EV.", "Skriv antall timer mellom 0,25 og 24, f.eks. 8 eller 7,5.": "Enter a number of hours between 0.25 and 24, e.g. 8 or 7.5.", "Noe i oppsettet er ikke gyldig. Sjekk kodene, tidene og timene.": "Something in the setup is not valid. Check the codes, times and hours.", "Syklusen har ingen skift. Fyll ut minst én dag.": "The cycle has no shifts. Fill in at least one day.", "{} · {} lag · syklus {} dager": "{} · {} teams · {}-day cycle", ". Syklusen er {} dager": ". The cycle is {} days", " ({} uker)": " ({} weeks)", "Kode": "Code", "Navn": "Name", "Start": "Start", "Timer": "Hours", "Farge": "Colour", "Fjern skift": "Remove shift", "Nexans oransje": "Nexans orange", "Oransje, mørk tekst": "Orange, dark text", "Brent oransje": "Burnt orange", "Rød": "Red", "Vinrød": "Wine red", "Magenta": "Magenta", "Lilla": "Purple", "Gull, mørk tekst": "Gold, dark text", "Skifergrå": "Slate grey", "Grafitt": "Graphite", "Egen farge": "Custom colour", "Rød dag": "Public holiday", "Aften": "Eve", "Nyttårsdag": "New Year's Day", "Skjærtorsdag": "Maundy Thursday", "Langfredag": "Good Friday", "Påskeaften": "Easter Eve", "1. påskedag": "Easter Sunday", "2. påskedag": "Easter Monday", "Arbeidernes dag": "Labour Day", "17. Mai": "Constitution Day (17 May)", "Kristi himmelfartsdag": "Ascension Day", "Pinseaften": "Whitsun Eve", "1. pinsedag": "Whit Sunday", "2. pinsedag": "Whit Monday", "Julaften": "Christmas Eve", "1. juledag": "Christmas Day", "2. juledag": "Boxing Day", "Nyttårsaften": "New Year's Eve", "<div class=\"holiday-item\"><div class=\"holiday-name\">Automatisk for {}<\/div><\/div>": "<div class=\"holiday-item\"><div class=\"holiday-name\">Automatic for {}<\/div><\/div>", "uker ": "weeks ", "Gjentas hvert år: ": "Repeats every year: ", "Bare {}: {}": "Only {}: {}", "Gjelder automatisk alle år": "Applies to every year automatically", "Fridager:\n\n": "Days off:\n\n", "Uker (ukenummer):\n": "Weeks (week numbers):\n", "• Enkel uke: 28\n": "• One week: 28\n", "• Flere uker: 28, 32, 35\n": "• Several weeks: 28, 32, 35\n", "• Sammenhengende: 28-31\n": "• A range: 28-31\n", "• Over nyttår: 52-2\n\n": "• Over New Year: 52-2\n\n", "Enkeltdager og perioder:\n": "Single days and periods:\n", "• 5.11, 5,11 og 5/11 er alle 5. november\n": "• 5.11, 5,11 and 5/11 all mean 5 November\n", "• Fra-til: 5.11-12.11 eller 24.12 til 2.1\n": "• From–to: 5.11-12.11 or 24.12 til 2.1\n", "• Flere: 5.11, 24.12, 31.12\n\n": "• Several: 5.11, 24.12, 31.12\n\n", "Du kan også trykke «Merk fridager i kalenderen» og trykke eller dra over datoene.\n\n": "You can also tap «Mark days off in the calendar» and tap or drag over the dates.\n\n", "Fridagene gjelder året du ser på. Slå på «Gjenta hvert år» for fridager som skal\n": "Days off apply to the year you are viewing. Turn on «Repeat every year» for days off that should\n", "vises automatisk i alle år, f.eks. faste ferieuker.\n\n": "show automatically in every year, e.g. fixed holiday weeks.\n\n", "Timer regnes ut fra skiftplanen på disse dagene.": "Hours are calculated from the shift plan on those days.", "🏖️ Merker fridager (trykk for å avslutte)": "🏖️ Marking days off (tap to finish)", "🏖️ Merk fridager i kalenderen": "🏖️ Mark days off in the calendar", "Klikk eller dra for å merke fridag": "Click or drag to mark a day off", "Klikk for notat eller hendelse": "Click for a note or event", "{}: fri": "{}: off", "Endre hendelse": "Edit event", "Ny hendelse / bursdag": "New event / birthday", "Dato (dag og måned):": "Date (day and month):", "Dato:": "Date:", "Første dato:": "First date:", "Skriv inn en tittel eller et navn.": "Enter a title or a name.", "Velg en dato.": "Choose a date.", "Fødselsåret ser ikke riktig ut.": "The birth year doesn't look right.", "«Gjentas til» kan ikke være før første dato.": "«Repeats until» cannot be before the first date.", "Slette «{}»{}?": "Delete «{}»{}?", " (alle datoer)": " (all dates)", "Slette «{}» på alle datoer?": "Delete «{}» on all dates?", "Slette «{}»?": "Delete «{}»?", "Hvert år": "Every year", " · født {}": " · born {}", "Hver måned fra {}": "Every month from {}", "Hver {} fra {}": "Every {} from {}", "{}er i {}, {}": "{}s in {}, {}", "friuke": "week off", "-uke": " week", "Bare {}": "Only {}", " til {}": " until {}", " · {} avlyst": " · {} cancelled", "Slette {} valgte hendelse(r)?": "Delete {} selected event(s)?", "<span class=\"info-muted\">Ingen denne dagen.<\/span>": "<span class=\"info-muted\">None on this day.<\/span>", "<p style=\"font-size: 12px; color: var(--text-muted); text-align: center;\">Ingen registrerte hendelser. Trykk på en dato i kalenderen for å legge til.<\/p>": "<p style=\"font-size: 12px; color: var(--text-muted); text-align: center;\">No saved events. Tap a date in the calendar to add one.<\/p>", "Slette ALLE notater og hendelser på denne enheten? Dette kan ikke angres.": "Delete ALL notes and events on this device? This cannot be undone.", "Sletting fullført. Fjernet {} oppføringer.": "Done. Removed {} entries.", "{} ({} år)": "{} ({} yrs)", "Endre": "Edit", "Slett": "Delete", "Ferie": "Vacation", "Xi-timer": "Xi hours", "Avspasering": "Time off in lieu", "Avsp": "TOIL", "Sykefravær": "Sick leave", "Permisjon": "Leave of absence", "Annet fravær": "Other absence", "Syk": "Sick", "Perm": "Leave", "Fravær": "Absence", "Sykemeldt {} %": "On sick leave {} %", "Overtid {} {}": "Overtime {} {}", "Ekstra {} t": "Extra {} h", " fra {}": " from {}", " → avsp.": " → TOIL", "Velg et skift.": "Choose a shift.", "Skriv inn antall timer (f.eks. 2 eller 3,5).": "Enter the number of hours (e.g. 2 or 3.5).", "<span class=\"info-muted\">Ingen registrert denne dagen.<\/span>": "<span class=\"info-muted\">None registered on this day.<\/span>", "<p class=\"hours-empty\">Velg ditt lag øverst i kalenderen («Lag ▾») for å regne ut timene.<\/p>": "<p class=\"hours-empty\">Choose your team at the top of the calendar («Team ▾») to calculate the hours.<\/p>", "{} t <small class=\"info-muted\">per {}<\/small>": "{} h <small class=\"info-muted\">as of {}<\/small>", "<strong class=\"{}\">{} t<\/strong>": "<strong class=\"{}\">{} h<\/strong>", "<table class=\"hours-table\"><thead><tr><th><\/th><th>Saldo<\/th><th>Brukt<\/th><th>Igjen<\/th><\/tr><\/thead><tbody>": "<table class=\"hours-table\"><thead><tr><th><\/th><th>Balance<\/th><th>Used<\/th><th>Left<\/th><\/tr><\/thead><tbody>", "<span class=\"info-muted\">«Brukt» teller fra datoen saldoen ble oppdatert.<\/span>": "<span class=\"info-muted\">«Used» counts from the date the balance was updated.<\/span>", "Overtid og ekstra timer som utbetales: <strong>{} t<\/strong>": "Overtime and extra hours paid out: <strong>{} h<\/strong>", "Ekstra timer ført til avspasering: <strong>{} t<\/strong> (lagt til saldoen over)": "Extra hours added to time off in lieu: <strong>{} h<\/strong> (added to the balance above)", "<span class=\"hours-negative\">Du har brukt flere timer enn saldoen.<\/span>": "<span class=\"hours-negative\">You have used more hours than the balance.<\/span>", "<h4 class=\"modal-subheading\">Fravær {}<\/h4><table class=\"hours-table\"><thead><tr><th><\/th><th>Dager<\/th><th>Skift<\/th><th>Timer<\/th><\/tr><\/thead><tbody>": "<h4 class=\"modal-subheading\">Absence {}<\/h4><table class=\"hours-table\"><thead><tr><th><\/th><th>Days<\/th><th>Shifts<\/th><th>Hours<\/th><\/tr><\/thead><tbody>", "<tr class=\"hours-row-{}\"><td>{}<\/td><td>{}<\/td><td>{}<\/td><td>{} t<\/td><\/tr>": "<tr class=\"hours-row-{}\"><td>{}<\/td><td>{}<\/td><td>{}<\/td><td>{} h<\/td><\/tr>", "Gradert sykemelding: {} dager (timene over er regnet etter prosenten).": "Partial sick leave: {} days (the hours above are counted by the percentage).", "<p class=\"hours-notes info-muted\">Regnet for lag {}. En fridag trekker timene til skiftet ditt den dagen (8 eller 12 t).<\/p>": "<p class=\"hours-notes info-muted\">Calculated for team {}. A day off uses the hours of your shift that day (e.g. 8 or 12 h).<\/p>", "<p class=\"hours-notes info-muted\">Regnet for {}. En fridag trekker timene til skiftet ditt den dagen (8 eller 12 t).<\/p>": "<p class=\"hours-notes info-muted\">Calculated for {}. A day off uses the hours of your shift that day (e.g. 8 or 12 h).<\/p>", "<span class=\"info-muted\">Ingen oppdateringer ennå.<\/span>": "<span class=\"info-muted\">No updates yet.<\/span>", "Velg en dato i {}.": "Choose a date in {}.", "Skriv inn minst én saldo (timer igjen ifølge jobben).": "Enter at least one balance (hours left according to work).", "Slette denne oppdateringen?": "Delete this update?", "Ingen ferietimer er lagt inn for {}.": "No vacation hours have been entered for {}.", "Velg ditt lag først.": "Choose your team first.", "Legg først inn ferietimer for {} (bla til {} og åpne timeregnskapet), så kan resten hentes.": "First enter vacation hours for {} (go to {} and open the hours account), then the remainder can be carried over.", "{}: {}": "{}: {}", "Nexans-skiftplan-sikkerhetskopi-{}.json": "Nexans-shiftplan-backup-{}.json", "Dette ser ikke ut som en sikkerhetskopi fra skiftkalenderen.": "This doesn't look like a backup from the shift calendar.", "Hente sikkerhetskopien fra {} (v{})?\n\nAlt som ligger i kalenderen nå (notater, fridager, hendelser, timer og innstillinger) blir erstattet.": "Restore the backup from {} (v{})?\n\nEverything in the calendar now (notes, days off, events, hours and settings) will be replaced.", "Sikkerhetskopien er hentet ({} deler). Kalenderen lastes inn på nytt.": "The backup has been restored ({} parts). The calendar will reload.", "Sist lagret: {}": "Last saved: {}", "Ingen sikkerhetskopi lagret fra denne nettleseren ennå.": "No backup saved from this browser yet.", "Hele {}": "All of {}", "skift": "shifts", "overtid/ekstra": "overtime/extra", "hendelser": "events", "fri-/fraværsperioder": "days off/absence periods", "notater": "notes", "helligdager": "public holidays", "Kommer med: {}.": "Included: {}.", "Ingenting valgt.": "Nothing selected.", "Fri ({})": "Off ({})", "fri": "off", "{}-skift {}": "{} shift {}", "X-WR-CALNAME:Skift lag {}": "X-WR-CALNAME:Shifts team {}", "Helligdag": "Public holiday", "Nexans-skift-lag{}-{}.ics": "Nexans-shifts-team{}-{}.ics", "neste-12-mnd": "next-12-months", "Ingenting å legge i kalenderfilen. Kryss av for minst én ting.": "Nothing to put in the calendar file. Tick at least one thing.", "Overtid": "Overtime", "Ekstra timer": "Extra hours", "Notat": "Note", "kl. {}–{}": "{}–{}", "Velg først ditt lag øverst i kalenderen (knappen «Lag ▾»).": "First choose your team at the top of the calendar (the «Team ▾» button).", "Fritimer {}: {} t": "Hours off {}: {} h", "Ferie igjen: {} t": "Vacation left: {} h", "<span{}><b>{}<\/b>{} · {} t<\/span>": "<span{}><b>{}<\/b>{} · {} h<\/span>", "<span class=\"p-legend-free p-legend-{}\">Fri: {}<\/span>": "<span class=\"p-legend-free p-legend-{}\">Off: {}<\/span>", "<span class=\"p-legend-free\">Fri<\/span>": "<span class=\"p-legend-free\">Off<\/span>", "<div class=\"p-foot\"><span>{}<\/span><span>Skrevet ut {} · v{}<\/span><\/div><\/div>": "<div class=\"p-foot\"><span>{}<\/span><span>Printed {} · v{}<\/span><\/div><\/div>", "Side {} av {}": "Page {} of {}", "Velg minst ett lag som skal vises.": "Choose at least one team to show.", "stående": "portrait", "liggende": "landscape", "1 måned per ark": "1 month per sheet", "{} måneder i bredden og {} i høyden": "{} months across and {} down", "{} ark {} {}, {}. Skrift ca. {} pt.": "{} sheet(s) {} {}, {}. Text approx. {} pt.", " Liten skrift: velg færre måneder, færre lag eller større papir.": " Small text: choose fewer months, fewer teams or larger paper.", "<tr><th>Uke<\/th><th class=\"p-date-head\">Dato<\/th>": "<tr><th>Wk<\/th><th class=\"p-date-head\">Date<\/th>", "<td class=\"p-wk\">{}<\/td><td class=\"p-date\">{}. {}{}<\/td>": "<td class=\"p-wk\">{0}<\/td><td class=\"p-date\">{2} {1}{3}<\/td>", "☀️ Lys modus": "☀️ Light mode", "🌙 Mørk modus": "🌙 Dark mode", "🎨 Skiftfarger (på)": "🎨 Shift colours (on)", "🎨 Skiftfarger": "🎨 Shift colours", "{} mnd (viser {} i bredden)": "{} mo (showing {} across)", "{} mnd": "{} mo", "Dagens dato finnes ikke i det valgte kalenderåret.": "Today's date is not in the selected calendar year.", "{} t fri": "{} h off", "<span style=\"color: #718096; font-size: 11px; font-style: italic;\">Skriv inn uker eller dager for å telle timer<\/span>": "<span style=\"color: #718096; font-size: 11px; font-style: italic;\">Enter weeks or days to count hours<\/span>", "<div class=\"hours-badge\">{}: <span>{} t<\/span>": "<div class=\"hours-badge\">{}: <span>{} h<\/span>", " · igjen <span class=\"{}\">{} t<\/span>": " · left <span class=\"{}\">{} h<\/span>", "<div class=\"hours-badge active-team-badge\">Dine fridagstimer ({}): <span>{} timer<\/span><\/div>": "<div class=\"hours-badge active-team-badge\">Your hours off ({}): <span>{} hours<\/span><\/div>", "<div class=\"hours-badge\">{}: <span>{}t<\/span><\/div>": "<div class=\"hours-badge\">{}: <span>{}h<\/span><\/div>", "<span class=\"lag-label\">Lag <\/span>{}": "<span class=\"lag-label\">Team <\/span>{}", "<thead><tr><th class=\"th-week\" style=\"width: 25px; text-align: center;\">Uke<\/th><th class=\"th-date\" style=\"width: 125px;\">Dato<\/th>{}<\/tr><\/thead>": "<thead><tr><th class=\"th-week\" style=\"width: 25px; text-align: center;\">Wk<\/th><th class=\"th-date\" style=\"width: 125px;\">Date<\/th>{}<\/tr><\/thead>", "I dag": "Today", "Hvem jobber nå?": "Who is working now?", "Ingen skift de neste ukene": "No shifts in the coming weeks", "På skift nå: <strong>{}<\/strong>, ferdig {} kl. {}": "On shift now: <strong>{}<\/strong>, done {} at {}", "Neste skift: <strong>{}<\/strong> {} kl. {}–{}": "Next shift: <strong>{}<\/strong> {} {}–{}", "<span class=\"info-muted\">fri<\/span>": "<span class=\"info-muted\">off<\/span>", "<strong>{}<\/strong> til {}": "<strong>{}<\/strong> until {}", "Lag": "Team", "Nå": "Now", "Neste skift": "Next shift", "Fri {}": "Off {}", "{} igjen: <strong class=\"{}\">{} t<\/strong>": "{} left: <strong class=\"{}\">{} h<\/strong>", "Overtid: <strong>{} t<\/strong>": "Overtime: <strong>{} h<\/strong>", "<div class=\"info-upcoming-head\">Kommende<\/div>": "<div class=\"info-upcoming-head\">Upcoming<\/div>", " ({} år)": " ({} yrs)", " · kl. {}{}": " · {}{}", "{} kl. {}": "{} {}", "<b>{}<\/b> {} {} ({} t)": "<b>{}<\/b> {} {} ({} h)", "<div class=\"profile-shift profile-shift-head\"><span>Kode<\/span><span>Navn<\/span><span>Start<\/span><span>Timer<\/span><span>Farge<\/span><span><\/span><\/div>": "<div class=\"profile-shift profile-shift-head\"><span>Code<\/span><span>Name<\/span><span>Start<\/span><span>Hours<\/span><span>Colour<\/span><span><\/span><\/div>", "nb-NO": "en-GB", " ({} t)": " ({} h)", "{} t": "{} h", "{} + {} t": "{} + {} h", "{} {} t": "{} {} h", "🏖️ {} t": "🏖️ {} h" } : {};
+    function T(strings, ...vals) {
+        const key = Array.isArray(strings) ? strings.join('{}') : String(strings);
+        const text = Object.prototype.hasOwnProperty.call(EN, key) ? EN[key] : key;
+        if (!vals.length) return text;
+        if (/\{\d\}/.test(text)) return text.replace(/\{(\d)\}/g, (m, n) => (n < vals.length ? String(vals[n]) : m));
+        let i = 0;
+        return text.replace(/\{\}/g, () => (i < vals.length ? String(vals[i++]) : '{}'));
+    }
+    const STATIC_EN = LANG === 'en' ? { "Nexans 5-skiftplan": "Nexans 5-shift plan", "Skift nå": "Shifts now", "⏱️ Timeregnskap": "⏱️ Hours account", "🏖️ Endre fridager": "🏖️ Edit days off", "Gå": "Go", "Alle lag": "All teams", "Mitt skiftlag": "My team", "Vis bare mitt lag i kalenderen": "Show only my team in the calendar", "Meny": "Menu", "Visning": "Display", "🌙 Mørk modus": "🌙 Dark mode", "🖌️ Tema": "🖌️ Theme", "🎨 Skiftfarger": "🎨 Shift colours", "Måneder i bredden": "Months across", "6 mnd": "6 mo", "Marker helligdager": "Highlight public holidays", "📅 Vis liste": "📅 Show list", "Fridager": "Days off", "Gjenta hvert år": "Repeat every year", "Uker": "Weeks", "Dager": "Days", "🏖️ Merk fridager i kalenderen": "🏖️ Mark days off in the calendar", "Trykk på en dato for å gjøre den til fridag, eller dra over flere datoer for å merke en periode. Trykk på en merket dag igjen for å fjerne den. Timene regnes ut automatisk.": "Tap a date to make it a day off, or drag over several dates to mark a period. Tap a marked day again to remove it. The hours are calculated automatically.", "Timer": "Hours", "Ferie, Xi-timer og avspasering: saldo, brukt og igjen. Overtid legger du inn ved å trykke på en dato.": "Vacation, Xi hours and time off in lieu: balance, used and left. Add overtime by tapping a date.", "Hendelser og notater": "Events and notes", "🎈 Hendelser": "🎈 Events", "🧹 Rydd": "🧹 Clean up", "Trykk på en dato i kalenderen for å skrive notat eller legge til en hendelse.": "Tap a date in the calendar to write a note or add an event.", "Skiftplan": "Shift plan", "⚙️ Skiftoppsett": "⚙️ Shift setup", "Egne skift, tider, antall lag og syklus.": "Your own shifts, times, number of teams and cycle.", "Utskrift": "Printing", "🖨️ Skriv ut / lagre som PDF": "🖨️ Print / save as PDF", "Kalender og sikkerhetskopi": "Calendar and backup", "📅 Til kalender (.ics)": "📅 To calendar (.ics)", "💾 Lagre sikkerhetskopi": "💾 Save backup", "📂 Hent sikkerhetskopi": "📂 Restore backup", "Alt lagres bare i denne nettleseren. Ta sikkerhetskopi av og til, og bruk den for å flytte alt til en annen nettleser eller telefon.": "Everything is stored only in this browser. Make a backup now and then, and use it to move everything to another browser or phone.", "❓ Hjelp og forklaring": "❓ Help", "🏖️ Du merker fridager og fravær": "🏖️ You are marking days off and absence", "Ferie": "Vacation", "Xi-timer": "Xi hours", "Avspasering": "Time off in lieu", "Syk": "Sick", "Permisjon": "Leave of absence", "Annet fravær": "Other absence", "Trykk eller dra over datoer. Trykk igjen for å fjerne.": "Tap or drag over dates. Tap again to remove.", "Ferdig": "Done", "I dag": "Today", "Dato": "Date", "📝 Notat:": "📝 Note:", "Lagre notat": "Save note", "Slett notat": "Delete note", "🎈 Hendelser og bursdager": "🎈 Events and birthdays", "➕ Ny": "➕ New", "⏱️ Overtid og ekstra timer": "⏱️ Overtime and extra hours", "🤒 Fravær": "🤒 Absence", "Ingen": "None", "Annet": "Other", "Sykemeldt:": "On sick leave:", "100 % (helt borte)": "100 % (fully off)", "🏖️ Fridag, trekkes fra": "🏖️ Day off, deducted from", "Lukk": "Close", "Hendelse": "Event", "✎ Rediger": "✎ Edit", "❌ Slett bare denne datoen": "❌ Delete only this date", "🗑️ Slett hele hendelsen": "🗑️ Delete the whole event", "Avbryt": "Cancel", "Ny hendelse / bursdag": "New event / birthday", "Tittel / navn:": "Title / name:", "Gjentas:": "Repeats:", "🎂 Hvert år (bursdag, jubileum)": "🎂 Every year (birthday, anniversary)", "📌 Bare én dag": "📌 One day only", "📆 Hver måned (samme dato)": "📆 Every month (same date)", "📅 Hver uke (samme ukedag)": "📅 Every week (same weekday)", "🔄 Etter skift (f.eks. tirsdager i ettermiddagsuke)": "🔄 By shift (e.g. Tuesdays in afternoon week)", "Dato:": "Date:", "Fødselsår (viser alder):": "Birth year (shows age):", "Gjentas til (valgfritt):": "Repeats until (optional):", "Fra kl. (valgfritt):": "From (optional):", "Til kl. (valgfritt):": "To (optional):", "Gjelder for skiftlag:": "For team:", "Arbeidsuke-type:": "Work week type:", "Lagre": "Save", "Slett": "Delete", "🎈 Lagrede hendelser": "🎈 Saved events", "Velg alle": "Select all", "🗑️ Slett markerte (": "🗑️ Delete selected (", "🧹 Rydd i kalendernotater": "🧹 Clean up calendar notes", "Velg hva du ønsker å slette fra minnet på denne enheten:": "Choose what to delete from this device:", "Slett notater og enkelthendelser før i dag": "Delete notes and one-day events before today", "Slett notater og enkelthendelser eldre enn 6 mnd": "Delete notes and one-day events older than 6 months", "Slett ABSOLUTT alt (Inkl. hendelser)": "Delete ABSOLUTELY everything (incl. events)", "Tilpass skiftene til din arbeidsplass. Oppsettet gjelder hele kalenderen, alle år.": "Adapt the shifts to your workplace. The setup applies to the whole calendar, all years.", "Start fra en mal:": "Start from a template:", "Bruk mal": "Use template", "Navn på oppsettet (vises øverst og på utskrift):": "Name of the setup (shown at the top and on prints):", "Skift": "Shifts", "+ Legg til skift": "+ Add shift", "Lag": "Teams", "Antall lag": "Number of teams", "Dager mellom lagene": "Days between teams", "Lag 2 ligger så mange dager foran lag 1 i syklusen, lag 3 like mange dager foran lag 2 osv. Med 5 lag og 7 dager følger lagene hverandre uke for uke.": "Team 2 is this many days ahead of team 1 in the cycle, team 3 the same number of days ahead of team 2, and so on. With 5 teams and 7 days the teams follow each other week by week.", "Egne navn på lagene": "Custom team names", "Syklus (for lag 1)": "Cycle (for team 1)", "Lengde i dager": "Length in days", "Første dag i syklusen": "First day of the cycle", "Velg et skift under, og trykk eller dra over dagene for å fylle dem ut.": "Choose a shift below, then tap or drag over the days to fill them in.", "Forhåndsvisning, neste 4 uker": "Preview, next 4 weeks", "Standard": "Default", "🖌️ Temafarge": "🖌️ Theme colour", "Fargen på toppfeltet, knapper og markeringer. Skiftfargene endres i Skiftoppsett.": "The colour of the top bar, buttons and highlights. Shift colours are changed in Shift setup.", "Velg egen farge": "Choose your own colour", "Tekstfargen velges automatisk, så den alltid er lett å lese.": "The text colour is chosen automatically, so it is always easy to read.", "⏱️ Overtid / ekstra timer": "⏱️ Overtime / extra hours", "Hva:": "What:", "Overtidsskift": "Overtime shift", "Ekstra timer": "Extra hours", "Skift:": "Shift:", "Timer:": "Hours:", "Føres som:": "Recorded as:", "Utbetales": "Paid out", "Til avspasering": "To time off in lieu", "Notat (valgfritt):": "Note (optional):", "⚠️ Dette er kalenderens egen utregning, ikke tall fra jobben. Dobbeltsjekk alltid saldoen med timelister eller lønn på jobb.": "⚠️ This is the calendar's own calculation, not figures from work. Always double-check the balance with your timesheets or payroll at work.", "Saldo ved starten av": "Balance at the start of", "Ferietimer i år": "Vacation hours this year", "Samme som": "Same as", "Overført fra": "Carried over from", "Hent rest fra": "Carry over remainder from", "Oppdater fra jobben": "Update from work", "Står det noe annet på lønnsslippen eller i timelisten? Skriv inn hva du har igjen per en dato. Kalenderen regner videre derfra.": "Does your payslip or timesheet say something else? Enter what you have left as of a date. The calendar calculates on from there.", "Per dato": "As of date", "Ferie igjen": "Vacation left", "Xi igjen": "Xi left", "Avsp. igjen": "TOIL left", "Fridager trekkes fra ferie hvis du ikke velger noe annet. Velg Xi-timer eller avspasering når du merker fridager, eller ved å trykke på datoen.": "Days off are deducted from vacation unless you choose otherwise. Choose Xi hours or time off in lieu when you mark days off, or by tapping the date.", "📅 Skiftene til kalenderen din": "📅 Shifts to your calendar", "Lager en kalenderfil (.ics) som kan åpnes i Google Kalender, Outlook eller telefonens kalender.": "Creates a calendar file (.ics) that can be opened in Google Calendar, Outlook or your phone's calendar.", "Lag:": "Team:", "Periode:": "Period:", "Neste 12 mnd": "Next 12 months", "Hele året": "Whole year", "Ta med:": "Include:", "Hopp over skift på fridagene mine": "Skip shifts on my days off", "Overtid og ekstra timer": "Overtime and extra hours", "Hendelser og bursdager": "Events and birthdays", "Fridager og fravær (som heldag)": "Days off and absence (all-day)", "Notater (som heldag)": "Notes (all-day)", "Helligdager": "Public holidays", "Varsel:": "Reminder:", "Ingen varsel": "No reminder", "30 min før": "30 min before", "1 time før": "1 hour before", "2 timer før": "2 hours before", "⬇️ Last ned": "⬇️ Download", "📤 Del": "📤 Share", "Google Kalender på PC: Innstillinger → Importer og eksporter → velg filen. Henter du en ny fil senere, oppdateres de samme skiftene i stedet for å legges inn dobbelt (gjelder de fleste kalendere).": "Google Calendar on a PC: Settings → Import & export → choose the file. If you import a new file later, the same shifts are updated instead of added twice (works in most calendars).", "Hurtigvalg:": "Quick choice:", "👤 Mitt lag": "👤 My team", "hele året på ett ark": "whole year on one sheet", "👥 Alle lag": "👥 All teams", "4 måneder per ark": "4 months per sheet", "Papir:": "Paper:", "Retning:": "Orientation:", "Automatisk": "Automatic", "Stående": "Portrait", "Liggende": "Landscape", "Måneder per ark:": "Months per sheet:", "Fremhev lag:": "Highlight team:", "Lag som skal vises:": "Teams to show:", "Innhold:": "Content:", "Fridager, fravær og fritimer": "Days off, absence and hours off", "Fargekode for skift": "Shift colour coding", "Dagsnotater": "Day notes", "Tegnforklaring med skifttider": "Legend with shift times", "🖨️ Skriv ut nå": "🖨️ Print now", "Hvem jobber nå, og fritimer": "Who is working now, and hours off", "Skift nå og fritimer": "Shifts now and hours off", "Forrige år": "Previous year", "Velg år": "Choose year", "Tidligere år": "Earlier years", "Senere år": "Later years", "Skriv år, f.eks. 2048": "Type a year, e.g. 2048", "Skriv inn år": "Enter year", "Neste år": "Next year", "Lukk meny": "Close menu", "Lukk (Esc)": "Close (Esc)", "Velg farge på toppfelt og markeringer": "Choose the colour of the top bar and highlights", "Fargelegg skiftene": "Colour the shifts", "Vis eksempler": "Show examples", "Fridagene vises automatisk hvert år": "The days off are shown automatically every year", "f.eks. 28-31": "e.g. 28-31", "Tøm uker": "Clear weeks", "Tøm dager": "Clear days", "Rensk opp i notater og hendelser": "Clean up notes and events", "Type": "Type", "Sykemeldt prosent": "Sick leave percentage", "Kalendernavigasjon": "Calendar navigation", "Gå helt opp": "Go to top", "Gå til dagens dato": "Go to today's date", "Gå helt ned": "Go to bottom", "Skriv notat her...": "Write a note here...", "f.eks. Ole, eller Skiftmøte": "e.g. Ole, or Shift meeting", "valgfritt": "optional", "Tilbake til Nexans 5-skift": "Back to Nexans 5-shift", "f.eks. 2 eller 3,5": "e.g. 2 or 3.5", "f.eks. dekket for Ola": "e.g. covered for Ola", "f.eks. 225": "e.g. 225", "timer": "hours" } : {};
+    const HELP_EN = "\n    <h3 class=\"modal-title\" id=\"helpDialogTitle\">❓ Help <span class=\"app-version info-muted\"><\/span><\/h3>\n    <details open>\n        <summary>Getting started<\/summary>\n        <p>Tap <b>«Team ▾»<\/b> at the top and choose your team. Your column is then highlighted, your next shift is shown in the top bar, and your hours are calculated for you. Choose «Show only my team» for a tidy view on a phone.<\/p>\n        <p>Move between years with ◀ ▶, or tap the year to choose another one. The <b>«Today»<\/b> button takes you to today's date.<\/p>\n    <\/details>\n    <details>\n        <summary>Shifts and times<\/summary>\n        <p id=\"helpShiftTimes\"><\/p>\n        <p>Tap the line with your next shift in the top bar to see what every team is working now.<\/p>\n    <\/details>\n    <details>\n        <summary>Your own shifts (Shift setup)<\/summary>\n        <p>Under <b>⚙️ Shift setup<\/b> in the menu you can adapt the calendar to your workplace: shift codes, names, start time, hours and colour, the number of teams (1–10) with their own names, and the cycle itself. You can start from a template.<\/p>\n        <p>The <b>cycle<\/b> is the shifts for team 1, day by day. Choose a shift and tap or drag over the days. «Days between teams» says how far ahead each team is. The preview shows the next 4 weeks for all teams before you save.<\/p>\n        <p>The setup applies to the whole calendar, including hours, printing and the calendar file. <b>Default<\/b> resets everything to Nexans 5-shift. The setup is included in the backup.<\/p>\n    <\/details>\n    <details>\n        <summary>Days off<\/summary>\n        <p>Type weeks (e.g. <i>28-31<\/i>) and days (e.g. <i>24.12-2.1, 17.5<\/i>) under Days off in the menu, or tap <b>«Mark days off in the calendar»<\/b> and tap or drag over the dates. Dates are written day first: 5.11 is 5 November.<\/p>\n        <p>While marking, choose at the bottom whether the days are deducted from <b>Vacation<\/b>, <b>Xi hours<\/b> or <b>Time off in lieu<\/b>. Tap a marked day again to remove it. You can also change the type by tapping the date.<\/p>\n        <p>Days off apply to the year you are viewing. Turn on «Repeat every year» for days off that should show every year, e.g. fixed holiday weeks.<\/p>\n    <\/details>\n    <details>\n        <summary>Sick leave, leave of absence and other absence<\/summary>\n        <p>Choose <b>Sick<\/b>, <b>Leave of absence<\/b> or <b>Other absence<\/b> at the bottom while marking, and tap or drag over the dates. For partial sick leave, choose the percentage (e.g. 50 %) before you mark. You can also set absence for a single day in the day window.<\/p>\n        <p>Absence applies only to the dates you mark and never repeats. A day of absence is not deducted from vacation, Xi or time off in lieu. The hours account shows the number of absence days, shifts and hours, counted by the percentage.<\/p>\n        <p class=\"hours-warning\">⚠️ Always check the rules for absence, self-certified sick leave and vacation with your employer.<\/p>\n    <\/details>\n    <details>\n        <summary>Hours account<\/summary>\n        <p>Enter vacation hours, Xi hours and time off in lieu in <b>⏱️ Hours account<\/b>. The calendar deducts the hours of your shift on each day off (e.g. 8 or 12 h) and shows what you have left. «Carry over remainder» moves what you had left the year before.<\/p>\n        <p>If work shows a different figure, use <b>«Update from work»<\/b>: enter what you have left as of a date. The calendar then calculates on from there. The updates stay in a list you can delete from.<\/p>\n        <p class=\"hours-warning\">⚠️ The calculation is only an aid. Always double-check with your timesheets or payroll at work.<\/p>\n    <\/details>\n    <details>\n        <summary>Overtime and extra hours<\/summary>\n        <p>Tap a date and <b>➕ New<\/b> under «Overtime and extra hours». Choose a whole overtime shift or a number of extra hours, and whether the hours are paid out or go to time off in lieu. Hours to time off in lieu are added to that balance.<\/p>\n    <\/details>\n    <details>\n        <summary>Notes and events<\/summary>\n        <p>Tap a date. The note, events, overtime and day-off type for the day are gathered there. Tap ✎ to edit an event, or ✕ to delete it (only that date or all of them).<\/p>\n        <p>Events can have a time, repeat every year, every month, every week or by shift, and have an end date. Birthdays with a birth year show the age, e.g. «Ole (41 yrs)». The next events are shown in the «Shifts now» box at the top.<\/p>\n        <p>«Events» in the menu lists all events, and «Clean up» removes old notes.<\/p>\n    <\/details>\n    <details>\n        <summary>Printing<\/summary>\n        <p>Choose paper (A6–A2), orientation and months per sheet. The sheet is always filled. The quick choice «My team» puts the whole year on one sheet. Choose «Save as PDF» in the print window to get a PDF.<\/p>\n    <\/details>\n    <details>\n        <summary>Calendar file and backup<\/summary>\n        <p><b>📅 To calendar<\/b> creates a file you can import into Google Calendar or Outlook. You choose what to include: shifts, overtime, events and birthdays, days off, notes and public holidays. Shifts and events with a time can have a reminder.<\/p>\n        <p><b>Important:<\/b> Everything you enter is stored only in this browser on this device. If you clear the browser data, it is gone. Make a <b>💾 backup<\/b> now and then, and use it to move everything to another browser, PC or phone.<\/p>\n    <\/details>\n    <details>\n        <summary>Language<\/summary>\n        <p>Choose Norsk or English under <b>Språk / Language<\/b> in the menu. Your data stays the same in both languages.<\/p>\n    <\/details>\n    <button type=\"button\" class=\"m-btn btn-close btn-block\" style=\"margin-top: 12px;\" onclick=\"closeAllModals()\">Close<\/button>\n";
+    // Oversetter fast tekst i HTML-en én gang ved oppstart (bare på engelsk)
+    function translateStatic() {
+        if (LANG !== 'en') return;
+        document.documentElement.lang = 'en';
+        $('helpDialog').innerHTML = HELP_EN;
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(node => {
+            const raw = node.nodeValue, key = raw.replace(/\s+/g, ' ').trim();
+            if (key && Object.prototype.hasOwnProperty.call(STATIC_EN, key)) {
+                const m = raw.match(/^(\s*)[\s\S]*?(\s*)$/);
+                node.nodeValue = m[1] + STATIC_EN[key] + m[2];
+            }
+        });
+        document.querySelectorAll('[title], [aria-label], [placeholder]').forEach(el => {
+            ['title', 'aria-label', 'placeholder'].forEach(attr => {
+                const v = el.getAttribute(attr);
+                if (v && Object.prototype.hasOwnProperty.call(STATIC_EN, v.trim())) el.setAttribute(attr, STATIC_EN[v.trim()]);
+            });
+        });
+    }
+    function setLanguage(lang) {
+        store.set('nexans_lang', lang === 'en' ? 'en' : 'no');
+        location.reload();
+    }
     const pad2 = (n) => String(n).padStart(2, '0');
 
     function escHtml(value) {
@@ -3531,16 +3649,16 @@
     const MS_PER_DAY = 86400000;
 
     const MONTH_NAMES = [
-        'Januar', 'Februar', 'Mars', 'April', 'Mai', 'Juni',
-        'Juli', 'August', 'September', 'Oktober', 'November', 'Desember'
+        T('Januar'), T('Februar'), T('Mars'), T('April'), T('Mai'), T('Juni'),
+        T('Juli'), T('August'), T('September'), T('Oktober'), T('November'), T('Desember')
     ];
 
     const SHORT_MONTHS = [
-        'jan', 'feb', 'mar', 'apr', 'mai', 'jun',
-        'jul', 'aug', 'sep', 'okt', 'nov', 'des'
+        T('jan'), T('feb'), T('mar'), T('apr'), T('mai'), T('jun'),
+        T('jul'), T('aug'), T('sep'), T('okt'), T('nov'), T('des')
     ];
 
-    const DAY_NAMES = ['søn', 'man', 'tirs', 'ons', 'tors', 'fre', 'lør'];
+    const DAY_NAMES = [T('søn'), T('man'), T('tirs'), T('ons'), T('tors'), T('fre'), T('lør')];
 
     // Dato -> "2026-03-05"
     function toKey(date) {
@@ -3556,7 +3674,7 @@
     // "2026-03-05" -> "5. Mars 2026"
     function formatDateLabel(key) {
         const [y, m, d] = key.split('-').map(Number);
-        return `${d}. ${MONTH_NAMES[m - 1]} ${y}`;
+        return T`${d}. ${MONTH_NAMES[m - 1]} ${y}`;
     }
 
     function addDays(date, days) {
@@ -3598,7 +3716,7 @@
     const MAX_CYCLE = 400;
 
     const DEFAULT_PROFILE_JSON = JSON.stringify({
-        name: 'Nexans 5-skiftplan',
+        name: T('Nexans 5-skiftplan'),
         teams: 5,
         teamNames: [],
         teamOffset: 7,
@@ -3611,11 +3729,11 @@
             ...repeatCode('E', 4), ...repeatCode('-', 3)
         ],
         shifts: [
-            { code: 'F', name: 'Formiddag', start: '07:00', hours: 8, color: '#d1fae5', ink: '#065f46', darkColor: '#14532d', darkInk: '#bbf7d0' },
-            { code: 'E', name: 'Ettermiddag', start: '15:00', hours: 8, color: '#ffedd5', ink: '#9a3412', darkColor: '#7c2d12', darkInk: '#fed7aa' },
-            { code: 'N', name: 'Natt', start: '23:00', hours: 8, color: '#dbeafe', ink: '#1e3a8a', darkColor: '#1e3a8a', darkInk: '#bfdbfe' },
-            { code: 'FH', name: 'Formiddag helg', start: '07:00', hours: 12, color: '#a7f3d0', ink: '#064e3b', darkColor: '#064e3b', darkInk: '#6ee7b7' },
-            { code: 'NH', name: 'Natt helg', start: '19:00', hours: 12, color: '#bfdbfe', ink: '#1e40af', darkColor: '#312e81', darkInk: '#c7d2fe' }
+            { code: 'F', name: T('Formiddag'), start: '07:00', hours: 8, color: '#d1fae5', ink: '#065f46', darkColor: '#14532d', darkInk: '#bbf7d0' },
+            { code: 'E', name: T('Ettermiddag'), start: '15:00', hours: 8, color: '#ffedd5', ink: '#9a3412', darkColor: '#7c2d12', darkInk: '#fed7aa' },
+            { code: 'N', name: T('Natt'), start: '23:00', hours: 8, color: '#dbeafe', ink: '#1e3a8a', darkColor: '#1e3a8a', darkInk: '#bfdbfe' },
+            { code: 'FH', name: T('Formiddag helg'), start: '07:00', hours: 12, color: '#a7f3d0', ink: '#064e3b', darkColor: '#064e3b', darkInk: '#6ee7b7' },
+            { code: 'NH', name: T('Natt helg'), start: '19:00', hours: 12, color: '#bfdbfe', ink: '#1e40af', darkColor: '#312e81', darkInk: '#c7d2fe' }
         ]
     });
     const defaultProfile = () => JSON.parse(DEFAULT_PROFILE_JSON);
@@ -3658,7 +3776,7 @@
         if (!/^\d{4}-\d{2}-\d{2}$/.test(p.refDate) || isNaN(keyToDate(p.refDate))) return null;
 
         return {
-            name: String(p.name || 'Mitt skiftoppsett').slice(0, 40),
+            name: String(p.name || T('Mitt skiftoppsett')).slice(0, 40),
             teams,
             teamNames: Array.from({ length: teams }, (_, i) => String((p.teamNames || [])[i] || '').trim().slice(0, 12)),
             teamOffset: offset,
@@ -3697,9 +3815,9 @@
 
     const allTeams = () => Array.from({ length: TEAM_COUNT }, (_, i) => i + 1);
     const teamName = (k) => (PROFILE.teamNames[k - 1] || '');
-    const teamLabel = (k) => teamName(k) || `Lag ${k}`;   // «Lag 3» eller eget navn
+    const teamLabel = (k) => teamName(k) || T`Lag ${k}`;   // «Lag 3» eller eget navn
     const teamShort = (k) => teamName(k) || String(k);    // «3» eller eget navn
-    const appTitle = () => PROFILE.name;
+    const appTitle = () => T(PROFILE.name);
 
     function getShiftCode(team, date) {
         const cycle = PROFILE.cycle;
@@ -3844,15 +3962,15 @@
             keep('myShiftSelect', '0'), keep('eventShiftTeam', '1'), keep('icsLagSelect', '1'), keep('printShiftSelect', 'current')
         ];
 
-        $('myShiftSelect').innerHTML = opt(0, 'Alle lag') + teams.map(k => opt(k, teamLabel(k))).join('');
+        $('myShiftSelect').innerHTML = opt(0, T('Alle lag')) + teams.map(k => opt(k, teamLabel(k))).join('');
         $('eventShiftTeam').innerHTML = teams.map(k => opt(k, teamLabel(k))).join('');
         $('icsLagSelect').innerHTML = teams.map(k => opt(k, teamLabel(k))).join('');
-        $('printShiftSelect').innerHTML = opt('current', 'Mitt lag (som i kalenderen)') + opt(0, 'Ingen fremheving') +
+        $('printShiftSelect').innerHTML = opt('current', T('Mitt lag (som i kalenderen)')) + opt(0, T('Ingen fremheving')) +
             teams.map(k => opt(k, teamLabel(k))).join('');
         restore.forEach(fn => fn());
 
         $('teamGrid').style.gridTemplateColumns = `repeat(${Math.min(TEAM_COUNT, 5)}, 1fr)`;
-        $('teamGrid').innerHTML = '<button type="button" class="team-cell team-cell-all" data-team="0">Alle lag</button>' +
+        $('teamGrid').innerHTML = T('<button type="button" class="team-cell team-cell-all" data-team="0">Alle lag</button>') +
             teams.map(k => `<button type="button" class="team-cell" data-team="${k}">${escHtml(teamShort(k))}</button>`).join('');
 
         $('printLagRow').innerHTML = teams.map(k =>
@@ -3866,11 +3984,11 @@
             teams.forEach(k => mondayCodes.add(getShiftWeekType(k, addDays(firstMonday, w * 7))));
         }
         $('eventShiftWeekType').innerHTML = PROFILE.shifts.filter(s => mondayCodes.has(s.code))
-            .map(s => opt(s.code, `Uke med ${s.name.toLowerCase()} (${s.code})`)).join('') + opt('FRI', 'Friuke');
+            .map(s => opt(s.code, T`Uke med ${T(s.name).toLowerCase()} (${s.code})`)).join('') + opt('FRI', T('Friuke'));
         $('eventShiftWeekType').value = weekType;
 
         $('extraCodeRow').innerHTML = PROFILE.shifts.map(s =>
-            `<button type="button" data-value="${s.code}" title="${escHtml(s.name)} ${shiftTimeText(s.code)}">${s.code}</button>`).join('');
+            `<button type="button" data-value="${s.code}" title="${escHtml(T(s.name))} ${shiftTimeText(s.code)}">${s.code}</button>`).join('');
 
         document.title = appTitle();
         const h1 = document.querySelector('.dashboard h1');
@@ -3902,29 +4020,29 @@
         return new Date(year, month - 1, day);
     }
 
-    const RED_DAY = 'Rød dag';
-    const EVE = 'Aften';
+    const RED_DAY = T('Rød dag');
+    const EVE = T('Aften');
 
     function getHolidays(year) {
         const easter = getEasterSunday(year);
 
         return [
-            { date: new Date(year, 0, 1), name: 'Nyttårsdag', type: RED_DAY },
-            { date: addDays(easter, -3), name: 'Skjærtorsdag', type: RED_DAY },
-            { date: addDays(easter, -2), name: 'Langfredag', type: RED_DAY },
-            { date: addDays(easter, -1), name: 'Påskeaften', type: EVE },
-            { date: easter, name: '1. påskedag', type: RED_DAY },
-            { date: addDays(easter, 1), name: '2. påskedag', type: RED_DAY },
-            { date: new Date(year, 4, 1), name: 'Arbeidernes dag', type: RED_DAY },
-            { date: new Date(year, 4, 17), name: '17. Mai', type: RED_DAY },
-            { date: addDays(easter, 39), name: 'Kristi himmelfartsdag', type: RED_DAY },
-            { date: addDays(easter, 48), name: 'Pinseaften', type: EVE },
-            { date: addDays(easter, 49), name: '1. pinsedag', type: RED_DAY },
-            { date: addDays(easter, 50), name: '2. pinsedag', type: RED_DAY },
-            { date: new Date(year, 11, 24), name: 'Julaften', type: EVE },
-            { date: new Date(year, 11, 25), name: '1. juledag', type: RED_DAY },
-            { date: new Date(year, 11, 26), name: '2. juledag', type: RED_DAY },
-            { date: new Date(year, 11, 31), name: 'Nyttårsaften', type: EVE }
+            { date: new Date(year, 0, 1), name: T('Nyttårsdag'), type: RED_DAY },
+            { date: addDays(easter, -3), name: T('Skjærtorsdag'), type: RED_DAY },
+            { date: addDays(easter, -2), name: T('Langfredag'), type: RED_DAY },
+            { date: addDays(easter, -1), name: T('Påskeaften'), type: EVE },
+            { date: easter, name: T('1. påskedag'), type: RED_DAY },
+            { date: addDays(easter, 1), name: T('2. påskedag'), type: RED_DAY },
+            { date: new Date(year, 4, 1), name: T('Arbeidernes dag'), type: RED_DAY },
+            { date: new Date(year, 4, 17), name: T('17. Mai'), type: RED_DAY },
+            { date: addDays(easter, 39), name: T('Kristi himmelfartsdag'), type: RED_DAY },
+            { date: addDays(easter, 48), name: T('Pinseaften'), type: EVE },
+            { date: addDays(easter, 49), name: T('1. pinsedag'), type: RED_DAY },
+            { date: addDays(easter, 50), name: T('2. pinsedag'), type: RED_DAY },
+            { date: new Date(year, 11, 24), name: T('Julaften'), type: EVE },
+            { date: new Date(year, 11, 25), name: T('1. juledag'), type: RED_DAY },
+            { date: new Date(year, 11, 26), name: T('2. juledag'), type: RED_DAY },
+            { date: new Date(year, 11, 31), name: T('Nyttårsaften'), type: EVE }
         ].sort((a, b) => a.date - b.date);
     }
 
@@ -3947,7 +4065,7 @@
 
     function generateHolidayList(year) {
         const menu = $('holidayDropdown');
-        const rows = [`<div class="holiday-item"><div class="holiday-name">Automatisk for ${year}</div></div>`];
+        const rows = [T`<div class="holiday-item"><div class="holiday-name">Automatisk for ${year}</div></div>`];
 
         getHolidays(year).forEach(h => {
             const typeClass = h.type === RED_DAY ? 'type-red' : 'type-aften';
@@ -3956,7 +4074,7 @@
                 <div class="holiday-item">
                     <div class="holiday-name">${escHtml(h.name)}</div>
                     <div style="display: flex; align-items: center;">
-                        <span class="holiday-date">${h.date.getDate()}. ${SHORT_MONTHS[h.date.getMonth()]}</span>
+                        <span class="holiday-date">${h.date.getDate()}${LANG === 'en' ? '' : '.'} ${SHORT_MONTHS[h.date.getMonth()]}</span>
                         <span class="holiday-type ${typeClass}">${h.type}</span>
                     </div>
                 </div>`);
@@ -4034,8 +4152,9 @@
             .filter(([y]) => /^\d{4}$/.test(y))
             .map(([y, b]) => [y, cleanBucket(b)]));
 
-        raw.scope = raw.scope === 'all' ? 'all' : 'year';
-
+        // «Gjenta hvert år» er av som standard (fra v1.1). Den står bare på hos dem som har fridager
+        // lagret under «hvert år», så ingen mister fridagene sine.
+        raw.scope = raw.scope === 'all' && bucketHasContent(raw.all) ? 'all' : 'year';
         return raw;
     }
 
@@ -4103,7 +4222,7 @@
         const bits = [];
 
         if ((bucket.weeks || '').trim()) {
-            bits.push('uker ' + bucket.weeks.trim());
+            bits.push(T('uker ') + bucket.weeks.trim());
         }
 
         if ((bucket.days || '').trim()) {
@@ -4120,10 +4239,10 @@
 
         if (timeoff.scope === 'year') {
             const extra = describeBucket(timeoff.all);
-            text = extra ? 'Gjentas hvert år: ' + extra : '';
+            text = extra ? T('Gjentas hvert år: ') + extra : '';
         } else {
             const extra = describeBucket(yearBucket(year));
-            text = extra ? `Bare ${year}: ${extra}` : 'Gjelder automatisk alle år';
+            text = extra ? T`Bare ${year}: ${extra}` : T('Gjelder automatisk alle år');
         }
 
         hint.textContent = text;
@@ -4169,20 +4288,20 @@
 
     function showVacationHelp() {
         alert(
-            'Fridager:\n\n' +
-            'Uker (ukenummer):\n' +
-            '• Enkel uke: 28\n' +
-            '• Flere uker: 28, 32, 35\n' +
-            '• Sammenhengende: 28-31\n' +
-            '• Over nyttår: 52-2\n\n' +
-            'Enkeltdager og perioder:\n' +
-            '• 5.11, 5,11 og 5/11 er alle 5. november\n' +
-            '• Fra-til: 5.11-12.11 eller 24.12 til 2.1\n' +
-            '• Flere: 5.11, 24.12, 31.12\n\n' +
-            'Du kan også trykke «Merk fridager i kalenderen» og trykke eller dra over datoene.\n\n' +
-            '«Gjenta hvert år» er på som standard, så uker og dager vises automatisk i alle år.\n' +
-            'Skru den av for å legge inn fridager som bare gjelder året du ser på.\n\n' +
-            'Timer regnes ut fra skiftplanen på disse dagene.'
+            T('Fridager:\n\n') +
+            T('Uker (ukenummer):\n') +
+            T('• Enkel uke: 28\n') +
+            T('• Flere uker: 28, 32, 35\n') +
+            T('• Sammenhengende: 28-31\n') +
+            T('• Over nyttår: 52-2\n\n') +
+            T('Enkeltdager og perioder:\n') +
+            T('• 5.11, 5,11 og 5/11 er alle 5. november\n') +
+            T('• Fra-til: 5.11-12.11 eller 24.12 til 2.1\n') +
+            T('• Flere: 5.11, 24.12, 31.12\n\n') +
+            T('Du kan også trykke «Merk fridager i kalenderen» og trykke eller dra over datoene.\n\n') +
+            T('Fridagene gjelder året du ser på. Slå på «Gjenta hvert år» for fridager som skal\n') +
+            T('vises automatisk i alle år, f.eks. faste ferieuker.\n\n') +
+            T('Timer regnes ut fra skiftplanen på disse dagene.')
         );
     }
 
@@ -4454,7 +4573,7 @@
         const btn = $('markFreeBtn');
 
         btn.classList.toggle('btn-orange', on);
-        btn.textContent = on ? '🏖️ Merker fridager (trykk for å avslutte)' : '🏖️ Merk fridager i kalenderen';
+        btn.textContent = on ? T('🏖️ Merker fridager (trykk for å avslutte)') : T('🏖️ Merk fridager i kalenderen');
 
         if (on) {
             closeDrawer(); // så kalenderen er synlig mens man merker
@@ -4468,8 +4587,8 @@
 
     function dateCellTitle() {
         return document.body.classList.contains('mark-freedays')
-            ? 'Klikk eller dra for å merke fridag'
-            : 'Klikk for notat eller hendelse';
+            ? T('Klikk eller dra for å merke fridag')
+            : T('Klikk for notat eller hendelse');
     }
 
     /* ================= MODALER ================= */
@@ -4498,7 +4617,7 @@
             const code = getShiftCode(mine, date);
 
             if (code === '-') {
-                bits.push(`${teamLabel(mine)}: fri`);
+                bits.push(T`${teamLabel(mine)}: fri`);
             } else {
                 bits.push(`${teamLabel(mine)}: ${code} ${shiftTimeText(code)}`);
             }
@@ -4563,7 +4682,7 @@
             const age = date.getFullYear() - ev.birthYear;
 
             if (age > 0) {
-                text += ` (${age} år)`;
+                text += T` (${age} år)`;
             }
         }
 
@@ -4589,7 +4708,7 @@
 
         closeAllModals();
 
-        $('eventDialogTitle').textContent = ev ? 'Endre hendelse' : 'Ny hendelse / bursdag';
+        $('eventDialogTitle').textContent = ev ? T('Endre hendelse') : T('Ny hendelse / bursdag');
         $('eventTitleInput').value = ev ? ev.title : '';
         $('eventRepeatSelect').value = ev ? ev.repeat : 'yearly';
         $('eventDateInput').value = ev ? ev.startDate : key;
@@ -4632,7 +4751,7 @@
         $('shiftEventContainer').style.display = repeat === 'shift' ? 'block' : 'none';
         $('eventBirthField').hidden = repeat !== 'yearly';
         $('eventEndField').hidden = repeat === 'none' || repeat === 'yearly';
-        $('eventDateLabel').textContent = repeat === 'yearly' ? 'Dato (dag og måned):' : repeat === 'none' ? 'Dato:' : 'Første dato:';
+        $('eventDateLabel').textContent = repeat === 'yearly' ? T('Dato (dag og måned):') : repeat === 'none' ? T('Dato:') : T('Første dato:');
     }
 
     // Forhåndsvelg uketypen laget har på datoen
@@ -4655,22 +4774,22 @@
         const endTime = $('eventEndTimeInput').value;
 
         if (!title) {
-            alert('Skriv inn en tittel eller et navn.');
+            alert(T('Skriv inn en tittel eller et navn.'));
             return;
         }
 
         if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
-            alert('Velg en dato.');
+            alert(T('Velg en dato.'));
             return;
         }
 
         if (repeat === 'yearly' && $('eventBirthYearInput').value.trim() && !(birthYear > 1900 && birthYear <= new Date().getFullYear() + 1)) {
-            alert('Fødselsåret ser ikke riktig ut.');
+            alert(T('Fødselsåret ser ikke riktig ut.'));
             return;
         }
 
         if (endDate && endDate < startDate) {
-            alert('«Gjentas til» kan ikke være før første dato.');
+            alert(T('«Gjentas til» kan ikke være før første dato.'));
             return;
         }
 
@@ -4708,7 +4827,7 @@
     function deleteEditedEvent() {
         const ev = customEvents.find(e => e.id === editingEventId);
 
-        if (ev && confirm(`Slette «${ev.title}»${ev.repeat === 'none' ? '' : ' (alle datoer)'}?`)) {
+        if (ev && confirm(T`Slette «${ev.title}»${ev.repeat === 'none' ? '' : T(' (alle datoer)')}?`)) {
             deleteEvents([ev.id]);
             closeEventEditor();
         }
@@ -4816,7 +4935,7 @@
     function deleteEntireEventFromInstance() {
         const ev = customEvents.find(e => e.id === activeInstanceEventId);
 
-        if (ev && (ev.repeat === 'none' || confirm(`Slette «${ev.title}» på alle datoer?`))) {
+        if (ev && (ev.repeat === 'none' || confirm(T`Slette «${ev.title}» på alle datoer?`))) {
             deleteEvents([activeInstanceEventId]);
         }
 
@@ -4834,15 +4953,15 @@
         let text;
 
         switch (ev.repeat) {
-            case 'yearly': text = 'Hvert år' + (ev.birthYear ? ` · født ${ev.birthYear}` : ''); break;
-            case 'monthly': text = `Hver måned fra ${fmt(ev.startDate)}`; break;
-            case 'weekly': text = `Hver ${FULL_DAY_NAMES[ev.dayOfWeek % 7]} fra ${fmt(ev.startDate)}`; break;
-            case 'shift': text = `${FULL_DAY_NAMES[ev.dayOfWeek % 7]}er i ${ev.shiftWeekType === 'FRI' ? 'friuke' : ev.shiftWeekType + '-uke'}, ${teamLabel(ev.shiftTeam).toLowerCase()}`; break;
-            default: text = `Bare ${fmt(ev.startDate)}`;
+            case 'yearly': text = T('Hvert år') + (ev.birthYear ? T` · født ${ev.birthYear}` : ''); break;
+            case 'monthly': text = T`Hver måned fra ${fmt(ev.startDate)}`; break;
+            case 'weekly': text = T`Hver ${FULL_DAY_NAMES[ev.dayOfWeek % 7]} fra ${fmt(ev.startDate)}`; break;
+            case 'shift': text = T`${FULL_DAY_NAMES[ev.dayOfWeek % 7]}er i ${ev.shiftWeekType === 'FRI' ? T('friuke') : ev.shiftWeekType + T('-uke')}, ${teamLabel(ev.shiftTeam).toLowerCase()}`; break;
+            default: text = T`Bare ${fmt(ev.startDate)}`;
         }
 
-        if (ev.endDate) text += ` til ${fmt(ev.endDate)}`;
-        if (ev.time) text += ` · kl. ${ev.time}${ev.endTime ? '–' + ev.endTime : ''}`;
+        if (ev.endDate) text += T` til ${fmt(ev.endDate)}`;
+        if (ev.time) text += T` · kl. ${ev.time}${ev.endTime ? '–' + ev.endTime : ''}`;
 
         return text;
     }
@@ -4854,9 +4973,9 @@
         $('dayEventList').innerHTML = list.length
             ? list.map(ev => `<div class="extra-item event-item"><span>${eventIcon(ev)} ${escHtml(eventLabel(ev, date))}` +
                 `<small>${escHtml(describeRepeat(ev))}</small></span>` +
-                `<button type="button" class="extra-edit" onclick="openEventEditor('${escHtml(ev.id)}', 'day')" aria-label="Endre">✎</button>` +
-                `<button type="button" class="extra-delete" onclick="openEventInstanceModal('${escHtml(ev.id)}', '${activeDateKey}')" aria-label="Slett">✕</button></div>`).join('')
-            : '<span class="info-muted">Ingen denne dagen.</span>';
+                `<button type="button" class="extra-edit" onclick="openEventEditor('${escHtml(ev.id)}', 'day')" aria-label="${T('Endre')}">✎</button>` +
+                `<button type="button" class="extra-delete" onclick="openEventInstanceModal('${escHtml(ev.id)}', '${activeDateKey}')" aria-label="${T('Slett')}">✕</button></div>`).join('')
+            : T('<span class="info-muted">Ingen denne dagen.</span>');
     }
 
     function openManageEventsModal() {
@@ -4868,10 +4987,10 @@
         $('eventsHeaderActions').style.display = customEvents.length ? 'flex' : 'none';
 
         if (!customEvents.length) {
-            container.innerHTML = '<p style="font-size: 12px; color: var(--text-muted); text-align: center;">Ingen registrerte hendelser. Trykk på en dato i kalenderen for å legge til.</p>';
+            container.innerHTML = T('<p style="font-size: 12px; color: var(--text-muted); text-align: center;">Ingen registrerte hendelser. Trykk på en dato i kalenderen for å legge til.</p>');
         } else {
             container.innerHTML = sorted.map(ev => {
-                const cancelled = ev.excludedDates && ev.excludedDates.length ? ` · ${ev.excludedDates.length} avlyst` : '';
+                const cancelled = ev.excludedDates && ev.excludedDates.length ? T` · ${ev.excludedDates.length} avlyst` : '';
 
                 return `
                     <div class="events-list-item">
@@ -4882,8 +5001,8 @@
                                 <div style="font-size: 10px; color: var(--text-muted);">${escHtml(describeRepeat(ev) + cancelled)}</div>
                             </div>
                         </label>
-                        <button type="button" class="clear-vacation-btn event-edit-btn" style="font-size: 14px;" data-id="${escHtml(ev.id)}" title="Endre">✎</button>
-                        <button type="button" class="clear-vacation-btn event-delete-btn" style="font-size: 14px;" data-id="${escHtml(ev.id)}" title="Slett">🗑️</button>
+                        <button type="button" class="clear-vacation-btn event-edit-btn" style="font-size: 14px;" data-id="${escHtml(ev.id)}" title="${T('Endre')}">✎</button>
+                        <button type="button" class="clear-vacation-btn event-delete-btn" style="font-size: 14px;" data-id="${escHtml(ev.id)}" title="${T('Slett')}">🗑️</button>
                     </div>`;
             }).join('');
         }
@@ -4910,7 +5029,7 @@
     function deleteSelectedCustomEvents() {
         const ids = [...document.querySelectorAll('.event-checkbox:checked')].map(cb => cb.value);
 
-        if (ids.length && confirm(`Slette ${ids.length} valgte hendelse(r)?`)) {
+        if (ids.length && confirm(T`Slette ${ids.length} valgte hendelse(r)?`)) {
             deleteEvents(ids);
             openManageEventsModal();
         }
@@ -4935,7 +5054,7 @@
         if (btn) {
             const ev = customEvents.find(x => x.id === btn.dataset.id);
 
-            if (ev && confirm(`Slette «${ev.title}»?`)) {
+            if (ev && confirm(T`Slette «${ev.title}»?`)) {
                 deleteEvents([btn.dataset.id]);
                 openManageEventsModal();
             }
@@ -4951,7 +5070,7 @@
         let deleteCount = 0;
 
         if (action === 'all') {
-            if (!confirm('Slette ALLE notater og hendelser på denne enheten? Dette kan ikke angres.')) {
+            if (!confirm(T('Slette ALLE notater og hendelser på denne enheten? Dette kan ikke angres.'))) {
                 return;
             }
 
@@ -4985,15 +5104,15 @@
         closeAllModals();
         generateFullYear(false);
 
-        alert(`Sletting fullført. Fjernet ${deleteCount} oppføringer.`);
+        alert(T`Sletting fullført. Fjernet ${deleteCount} oppføringer.`);
     }
 
     /* ================= FRIDAGSTYPER, OVERTID OG TIMEREGNSKAP =================
        nexans_timeoff_types  = { 'YYYY-MM-DD': 'xi' | 'avsp' }   (ferie er standard og lagres ikke)
        nexans_extra_hours    = { 'YYYY-MM-DD': [ { id, kind: 'shift'|'hours', code, start, hours, pay: 'ut'|'avsp', note } ] }
        nexans_hours_account  = { '2026': { ferie, carry, xi, avsp } }   (saldo ved årets start, i timer) */
-    const FREE_TYPES = { ferie: 'Ferie', xi: 'Xi-timer', avsp: 'Avspasering' };
-    const FREE_TYPE_SHORT = { ferie: 'Ferie', xi: 'Xi', avsp: 'Avsp' };
+    const FREE_TYPES = { ferie: T('Ferie'), xi: T('Xi-timer'), avsp: T('Avspasering') };
+    const FREE_TYPE_SHORT = { ferie: T('Ferie'), xi: 'Xi', avsp: T('Avsp') };
 
     let freeTypes = plainObject(store.getJSON('nexans_timeoff_types'));
     let extraHours = plainObject(store.getJSON('nexans_extra_hours'));
@@ -5015,8 +5134,8 @@
 
     /* Fravær: { 'YYYY-MM-DD': { type: 'syk' | 'perm' | 'annet', pct } }  (pct = sykemeldt-prosent, bare for syk)
        Fravær gjelder bare den ene datoen (gjentas aldri), og går foran fridager i timeregnskapet. */
-    const ABSENCE_TYPES = { syk: 'Sykefravær', perm: 'Permisjon', annet: 'Annet fravær' };
-    const ABSENCE_SHORT = { syk: 'Syk', perm: 'Perm', annet: 'Fravær' };
+    const ABSENCE_TYPES = { syk: T('Sykefravær'), perm: T('Permisjon'), annet: T('Annet fravær') };
+    const ABSENCE_SHORT = { syk: T('Syk'), perm: T('Perm'), annet: T('Fravær') };
 
     let absences = plainObject(store.getJSON('nexans_absence'));
     const saveAbsences = () => store.set('nexans_absence', JSON.stringify(absences));
@@ -5028,7 +5147,7 @@
 
     const absencePct = (a) => (a && a.type === 'syk' && a.pct > 0 && a.pct < 100 ? a.pct : 100);
     const absenceLabel = (a) => ABSENCE_SHORT[a.type] + (absencePct(a) < 100 ? ` ${absencePct(a)} %` : '');
-    const absenceLongLabel = (a) => (a.type === 'syk' && absencePct(a) < 100 ? `Sykemeldt ${absencePct(a)} %` : ABSENCE_TYPES[a.type]);
+    const absenceLongLabel = (a) => (a.type === 'syk' && absencePct(a) < 100 ? T`Sykemeldt ${absencePct(a)} %` : ABSENCE_TYPES[a.type]);
     const fullyAbsent = (key) => { const a = absenceOf(key); return !!a && absencePct(a) === 100; };
 
     function setAbsence(key, type, pct) {
@@ -5043,23 +5162,23 @@
     const extrasFor = (key) => (Array.isArray(extraHours[key])
         ? extraHours[key].filter(x => x && typeof x === 'object' && Number(x.hours) > 0)
         : []);
-    const formatHours = (h) => String(Math.round(h * 100) / 100).replace('.', ',');
+    const formatHours = (h) => String(Math.round(h * 100) / 100).replace('.', LANG === 'en' ? '.' : ',');
 
     function describeExtra(x, withPay = true) {
         let text;
 
         if (x.kind === 'shift' && SHIFT_TIMES[x.code]) {
-            text = `Overtid ${x.code} ${shiftTimeText(x.code, true)}`;
+            text = T`Overtid ${x.code} ${shiftTimeText(x.code, true)}`;
         } else {
-            text = `Ekstra ${formatHours(x.hours)} t` + (x.start ? ` fra ${x.start}` : '');
+            text = T`Ekstra ${formatHours(x.hours)} t` + (x.start ? T` fra ${x.start}` : '');
         }
 
         if (x.kind === 'shift') {
-            text += ` (${formatHours(x.hours)} t)`;
+            text += T` (${formatHours(x.hours)} t)`;
         }
 
         if (withPay && x.pay === 'avsp') {
-            text += ' → avsp.';
+            text += T(' → avsp.');
         }
 
         return text + (x.note ? ` · ${x.note}` : '');
@@ -5189,31 +5308,31 @@
         renderAccountUpdates();
 
         if (!lag) {
-            $('hoursTable').innerHTML = '<p class="hours-empty">Velg ditt lag øverst i kalenderen («Lag ▾») for å regne ut timene.</p>';
+            $('hoursTable').innerHTML = T('<p class="hours-empty">Velg ditt lag øverst i kalenderen («Lag ▾») for å regne ut timene.</p>');
             return;
         }
 
         const st = hoursStatus(year, lag);
-        const cell = (v) => (v === null ? '<span class="info-muted">–</span>' : `${formatHours(v)} t`);
-        const left = (v) => (v === null ? '<span class="info-muted">–</span>' : `<strong class="${v < 0 ? 'hours-negative' : ''}">${formatHours(v)} t</strong>`);
+        const cell = (v) => (v === null ? '<span class="info-muted">–</span>' : T`${formatHours(v)} t`);
+        const left = (v) => (v === null ? '<span class="info-muted">–</span>' : T`<strong class="${v < 0 ? 'hours-negative' : ''}">${formatHours(v)} t</strong>`);
         const shortDate = (key) => { const [, m, d] = key.split('-').map(Number); return `${d}.${m}.`; };
         const haveText = (type) => {
             if (st[type].update) {
-                return `${formatHours(st[type].update.value)} t <small class="info-muted">per ${shortDate(st[type].update.date)}</small>`;
+                return T`${formatHours(st[type].update.value)} t <small class="info-muted">per ${shortDate(st[type].update.date)}</small>`;
             }
 
             if (type === 'ferie' && st.acc.carry) {
-                return `${formatHours(st.acc.ferie || 0)} + ${formatHours(st.acc.carry)} t`;
+                return T`${formatHours(st.acc.ferie || 0)} + ${formatHours(st.acc.carry)} t`;
             }
 
             if (type === 'avsp' && st.hours.extraAvsp) {
-                return `${formatHours(st.acc.avsp || 0)} + ${formatHours(st.hours.extraAvsp)} t`;
+                return T`${formatHours(st.acc.avsp || 0)} + ${formatHours(st.hours.extraAvsp)} t`;
             }
 
             return cell(st[type].have);
         };
 
-        let html = `<table class="hours-table"><thead><tr><th></th><th>Saldo</th><th>Brukt</th><th>Igjen</th></tr></thead><tbody>`;
+        let html = T`<table class="hours-table"><thead><tr><th></th><th>Saldo</th><th>Brukt</th><th>Igjen</th></tr></thead><tbody>`;
 
         Object.keys(FREE_TYPES).forEach(type => {
             html += `<tr class="hours-row-${type}"><td>${FREE_TYPES[type]}</td><td>${haveText(type)}</td><td>${cell(st[type].used)}</td><td>${left(st[type].left)}</td></tr>`;
@@ -5224,33 +5343,33 @@
         const notes = [];
 
         if (Object.keys(FREE_TYPES).some(t => st[t].update)) {
-            notes.push('<span class="info-muted">«Brukt» teller fra datoen saldoen ble oppdatert.</span>');
+            notes.push(T('<span class="info-muted">«Brukt» teller fra datoen saldoen ble oppdatert.</span>'));
         }
 
-        if (st.hours.extraPaid) notes.push(`Overtid og ekstra timer som utbetales: <strong>${formatHours(st.hours.extraPaid)} t</strong>`);
-        if (st.hours.extraAvsp) notes.push(`Ekstra timer ført til avspasering: <strong>${formatHours(st.hours.extraAvsp)} t</strong> (lagt til saldoen over)`);
+        if (st.hours.extraPaid) notes.push(T`Overtid og ekstra timer som utbetales: <strong>${formatHours(st.hours.extraPaid)} t</strong>`);
+        if (st.hours.extraAvsp) notes.push(T`Ekstra timer ført til avspasering: <strong>${formatHours(st.hours.extraAvsp)} t</strong> (lagt til saldoen over)`);
         if (Object.keys(FREE_TYPES).some(t => st[t].left !== null && st[t].left < 0)) {
-            notes.push('<span class="hours-negative">Du har brukt flere timer enn saldoen.</span>');
+            notes.push(T('<span class="hours-negative">Du har brukt flere timer enn saldoen.</span>'));
         }
 
         const ab = st.hours;
 
         if (Object.values(ab.absenceDays).some(n => n)) {
-            html += `<h4 class="modal-subheading">Fravær ${year}</h4><table class="hours-table"><thead><tr><th></th><th>Dager</th><th>Skift</th><th>Timer</th></tr></thead><tbody>`;
+            html += T`<h4 class="modal-subheading">Fravær ${year}</h4><table class="hours-table"><thead><tr><th></th><th>Dager</th><th>Skift</th><th>Timer</th></tr></thead><tbody>`;
 
             Object.keys(ABSENCE_TYPES).filter(t => ab.absenceDays[t]).forEach(t => {
-                html += `<tr class="hours-row-${t}"><td>${ABSENCE_TYPES[t]}</td><td>${ab.absenceDays[t]}</td><td>${ab.absenceShifts[t]}</td><td>${formatHours(ab.absence[t])} t</td></tr>`;
+                html += T`<tr class="hours-row-${t}"><td>${ABSENCE_TYPES[t]}</td><td>${ab.absenceDays[t]}</td><td>${ab.absenceShifts[t]}</td><td>${formatHours(ab.absence[t])} t</td></tr>`;
             });
 
             html += '</tbody></table>';
 
             if (ab.gradedDays) {
-                notes.push(`Gradert sykemelding: ${ab.gradedDays} dager (timene over er regnet etter prosenten).`);
+                notes.push(T`Gradert sykemelding: ${ab.gradedDays} dager (timene over er regnet etter prosenten).`);
             }
         }
 
         $('hoursTable').innerHTML = html + (notes.length ? `<p class="hours-notes">${notes.join('<br>')}</p>` : '') +
-            `<p class="hours-notes info-muted">Regnet for lag ${lag}. En fridag trekker timene til skiftet ditt den dagen (8 eller 12 t).</p>`;
+            T`<p class="hours-notes info-muted">Regnet for lag ${lag}. En fridag trekker timene til skiftet ditt den dagen (8 eller 12 t).</p>`;
     }
 
     function handleAccountInput() {
@@ -5295,11 +5414,11 @@
 
         $('updList').innerHTML = list.length
             ? list.map((u, i) => {
-                const bits = Object.keys(FREE_TYPES).filter(t => accountNumber(u[t]) !== null).map(t => `${FREE_TYPE_SHORT[t]} ${formatHours(u[t])} t`);
+                const bits = Object.keys(FREE_TYPES).filter(t => accountNumber(u[t]) !== null).map(t => T`${FREE_TYPE_SHORT[t]} ${formatHours(u[t])} t`);
                 return `<div class="extra-item"><span>${formatDateLabel(u.date)}: ${bits.join(' · ')}</span>` +
-                    `<button type="button" class="extra-delete" onclick="deleteAccountUpdate(${i})" aria-label="Slett">✕</button></div>`;
+                    `<button type="button" class="extra-delete" onclick="deleteAccountUpdate(${i})" aria-label="${T('Slett')}">✕</button></div>`;
             }).join('')
-            : '<span class="info-muted">Ingen oppdateringer ennå.</span>';
+            : T('<span class="info-muted">Ingen oppdateringer ennå.</span>');
     }
 
     function saveAccountUpdate() {
@@ -5309,7 +5428,7 @@
         let any = false;
 
         if (!date || !date.startsWith(year + '-')) {
-            alert(`Velg en dato i ${year}.`);
+            alert(T`Velg en dato i ${year}.`);
             return;
         }
 
@@ -5323,7 +5442,7 @@
         });
 
         if (!any) {
-            alert('Skriv inn minst én saldo (timer igjen ifølge jobben).');
+            alert(T('Skriv inn minst én saldo (timer igjen ifølge jobben).'));
             return;
         }
 
@@ -5345,7 +5464,7 @@
         const acc = plainObject(hoursAccount[year]);
         const updates = accountFor(year).updates;
 
-        if (!confirm('Slette denne oppdateringen?')) {
+        if (!confirm(T('Slette denne oppdateringen?'))) {
             return;
         }
 
@@ -5372,7 +5491,7 @@
         const prev = accountFor(viewYear() - 1);
 
         if (prev.ferie === null) {
-            alert(`Ingen ferietimer er lagt inn for ${viewYear() - 1}.`);
+            alert(T`Ingen ferietimer er lagt inn for ${viewYear() - 1}.`);
             return;
         }
 
@@ -5386,12 +5505,12 @@
         const prev = hoursStatus(prevYear, lag);
 
         if (!lag) {
-            alert('Velg ditt lag først.');
+            alert(T('Velg ditt lag først.'));
             return;
         }
 
         if (prev.ferie.have === null) {
-            alert(`Legg først inn ferietimer for ${prevYear} (bla til ${prevYear} og åpne timeregnskapet), så kan resten hentes.`);
+            alert(T`Legg først inn ferietimer for ${prevYear} (bla til ${prevYear} og åpne timeregnskapet), så kan resten hentes.`);
             return;
         }
 
@@ -5446,9 +5565,9 @@
 
         $('extraList').innerHTML = list.length
             ? list.map(x => `<div class="extra-item"><span>⏱️ ${escHtml(describeExtra(x))}</span>` +
-                `<button type="button" class="extra-edit" onclick="openExtraDialog('${x.id}')" aria-label="Endre">✎</button>` +
-                `<button type="button" class="extra-delete" onclick="deleteExtra('${x.id}')" aria-label="Slett">✕</button></div>`).join('')
-            : '<span class="info-muted">Ingen registrert denne dagen.</span>';
+                `<button type="button" class="extra-edit" onclick="openExtraDialog('${x.id}')" aria-label="${T('Endre')}">✎</button>` +
+                `<button type="button" class="extra-delete" onclick="deleteExtra('${x.id}')" aria-label="${T('Slett')}">✕</button></div>`).join('')
+            : T('<span class="info-muted">Ingen registrert denne dagen.</span>');
     }
 
     function openExtraDialog(id) {
@@ -5530,7 +5649,7 @@
 
         if (d.kind === 'shift') {
             if (!SHIFT_TIMES[d.code]) {
-                alert('Velg et skift.');
+                alert(T('Velg et skift.'));
                 return;
             }
 
@@ -5541,7 +5660,7 @@
             const hours = parseFloat($('extraHoursInput').value.replace(',', '.'));
 
             if (!(hours > 0 && hours <= 24)) {
-                alert('Skriv inn antall timer (f.eks. 2 eller 3,5).');
+                alert(T('Skriv inn antall timer (f.eks. 2 eller 3,5).'));
                 return;
             }
 
@@ -5623,7 +5742,7 @@
         const today = toKey(new Date());
         const payload = { app: BACKUP_APP_ID, version: APP_VERSION, exported: new Date().toISOString(), data };
 
-        downloadFile(`Nexans-skiftplan-sikkerhetskopi-${today}.json`, JSON.stringify(payload, null, 1), 'application/json');
+        downloadFile(T`Nexans-skiftplan-sikkerhetskopi-${today}.json`, JSON.stringify(payload, null, 1), 'application/json');
         store.set('nexans_last_backup', today);
         updateBackupInfo();
     }
@@ -5645,21 +5764,21 @@
             }
 
             if (!payload || payload.app !== BACKUP_APP_ID || !payload.data || typeof payload.data !== 'object') {
-                alert('Dette ser ikke ut som en sikkerhetskopi fra skiftkalenderen.');
+                alert(T('Dette ser ikke ut som en sikkerhetskopi fra skiftkalenderen.'));
                 return;
             }
 
             const keys = Object.keys(payload.data).filter(k => k.startsWith('nexans_') && typeof payload.data[k] === 'string');
-            const when = payload.exported ? new Date(payload.exported).toLocaleDateString('nb-NO') : 'ukjent dato';
+            const when = payload.exported ? new Date(payload.exported).toLocaleDateString(T('nb-NO')) : T('ukjent dato');
 
-            if (!confirm(`Hente sikkerhetskopien fra ${when} (v${payload.version || '?'})?\n\nAlt som ligger i kalenderen nå (notater, fridager, hendelser, timer og innstillinger) blir erstattet.`)) {
+            if (!confirm(T`Hente sikkerhetskopien fra ${when} (v${payload.version || '?'})?\n\nAlt som ligger i kalenderen nå (notater, fridager, hendelser, timer og innstillinger) blir erstattet.`)) {
                 return;
             }
 
             allStoredKeys().forEach(key => store.remove(key));
             keys.forEach(key => store.set(key, payload.data[key]));
 
-            alert(`Sikkerhetskopien er hentet (${keys.length} deler). Kalenderen lastes inn på nytt.`);
+            alert(T`Sikkerhetskopien er hentet (${keys.length} deler). Kalenderen lastes inn på nytt.`);
             location.reload();
         };
 
@@ -5668,7 +5787,7 @@
 
     function updateBackupInfo() {
         const last = store.get('nexans_last_backup');
-        $('backupInfo').textContent = last ? `Sist lagret: ${formatDateLabel(last)}` : 'Ingen sikkerhetskopi lagret fra denne nettleseren ennå.';
+        $('backupInfo').textContent = last ? T`Sist lagret: ${formatDateLabel(last)}` : T('Ingen sikkerhetskopi lagret fra denne nettleseren ennå.');
     }
 
     /* ================= KALENDERFIL (.ics) ================= */
@@ -5677,7 +5796,7 @@
     function openIcsModal() {
         closeDrawer();
         $('icsLagSelect').value = String(myTeam() || 1);
-        $('icsRangeRow').querySelector('[data-value="year"]').textContent = `Hele ${viewYear()}`;
+        $('icsRangeRow').querySelector('[data-value="year"]').textContent = T`Hele ${viewYear()}`;
         $('icsShareBtn').hidden = !(navigator.canShare && window.File);
         renderIcsDialog();
         openModal('icsDialog');
@@ -5688,12 +5807,12 @@
         const { events } = buildIcs();
         const count = (kind) => events.filter(e => e.kind === kind).length;
         const parts = [
-            [count('shift'), 'skift'], [count('extra'), 'overtid/ekstra'], [count('event'), 'hendelser'],
-            [count('free'), 'fri-/fraværsperioder'], [count('note'), 'notater'], [count('holiday'), 'helligdager']
+            [count('shift'), T('skift')], [count('extra'), T('overtid/ekstra')], [count('event'), T('hendelser')],
+            [count('free'), T('fri-/fraværsperioder')], [count('note'), T('notater')], [count('holiday'), T('helligdager')]
         ].filter(([n]) => n).map(([n, label]) => `${n} ${label}`);
 
         $('icsSkipFree').disabled = !$('icsIncShifts').checked;
-        $('icsSummary').textContent = parts.length ? `Kommer med: ${parts.join(', ')}.` : 'Ingenting valgt.';
+        $('icsSummary').textContent = parts.length ? T`Kommer med: ${parts.join(', ')}.` : T('Ingenting valgt.');
     }
 
     function icsRange() {
@@ -5757,7 +5876,7 @@
                 const [isAbs, absType, absPct] = freeRun.type.split(':');
                 const title = isAbs === 'abs'
                     ? absenceLongLabel({ type: absType, pct: +absPct })
-                    : `Fri (${FREE_TYPES[freeRun.type]})`;
+                    : T`Fri (${FREE_TYPES[freeRun.type]})`;
 
                 events.push({ kind: 'free', uid: `${toKey(freeRun.start)}-${isAbs === 'abs' ? 'fravaer' : 'fri'}`, allDay: freeRun.start, days: freeRun.days,
                     title, desc: appTitle() });
@@ -5788,7 +5907,7 @@
                 const { start, end } = shiftStartEnd(code, d);
 
                 events.push({ kind: 'shift', uid: `${key}-lag${lag}`, start, end, alarm: true,
-                    title: `${code}-skift ${shiftTimeText(code, true)}`, desc: `${teamLabel(lag)} · ${appTitle()}` });
+                    title: T`${code}-skift ${shiftTimeText(code, true)}`, desc: `${teamLabel(lag)} · ${appTitle()}` });
             }
 
             // Fridager og fravær slås sammen til én hendelse per sammenhengende periode med samme type
@@ -5848,7 +5967,7 @@
 
                 if (hol) {
                     events.push({ kind: 'holiday', uid: `${key}-helligdag`, allDay: new Date(d), transparent: true,
-                        title: hol.map(h => h.name).join(' / '), desc: 'Helligdag' });
+                        title: hol.map(h => h.name).join(' / '), desc: T('Helligdag') });
                 }
             }
         }
@@ -5859,7 +5978,7 @@
         const stampUtc = `${now.getUTCFullYear()}${pad2(now.getUTCMonth() + 1)}${pad2(now.getUTCDate())}T${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}00Z`;
         const lines = [
             'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nexans 5-skiftplan//NO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-            `X-WR-CALNAME:Skift lag ${lag}`, 'X-WR-TIMEZONE:Europe/Oslo',
+            T`X-WR-CALNAME:Skift lag ${lag}`, 'X-WR-TIMEZONE:Europe/Oslo',
             'BEGIN:VTIMEZONE', 'TZID:Europe/Oslo',
             'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
             'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD',
@@ -5886,7 +6005,7 @@
 
         lines.push('END:VCALENDAR');
 
-        const name = `Nexans-skift-lag${lag}-${icsUi.range === 'year' ? viewYear() : 'neste-12-mnd'}.ics`;
+        const name = T`Nexans-skift-lag${lag}-${icsUi.range === 'year' ? viewYear() : T('neste-12-mnd')}.ics`;
 
         return { events, name, text: lines.map(icsFold).join('\r\n') + '\r\n' };
     }
@@ -5895,7 +6014,7 @@
         const { name, text, events } = buildIcs();
 
         if (!events.length) {
-            alert('Ingenting å legge i kalenderfilen. Kryss av for minst én ting.');
+            alert(T('Ingenting å legge i kalenderfilen. Kryss av for minst én ting.'));
             return;
         }
 
@@ -5939,8 +6058,8 @@
     /* ================= HJELP ================= */
     function openHelpModal() {
         $('helpShiftTimes').innerHTML = PROFILE.shifts.map(sh =>
-            `<b>${escHtml(sh.code)}</b> ${escHtml(sh.name)} ${shiftTimeText(sh.code, true)} (${formatHours(sh.hours)} t)`).join(' · ') +
-            `. Syklusen er ${PROFILE.cycle.length} dager` + (PROFILE.cycle.length % 7 ? '' : ` (${PROFILE.cycle.length / 7} uker)`) + '.';
+            T`<b>${escHtml(sh.code)}</b> ${escHtml(T(sh.name))} ${shiftTimeText(sh.code, true)} (${formatHours(sh.hours)} t)`).join(' · ') +
+            T`. Syklusen er ${PROFILE.cycle.length} dager` + (PROFILE.cycle.length % 7 ? '' : T` (${PROFILE.cycle.length / 7} uker)`) + '.';
 
         closeDrawer();
         openModal('helpDialog');
@@ -6034,7 +6153,7 @@
 
         if (kind === 'mine') {
             if (!mine) {
-                alert('Velg først ditt lag øverst i kalenderen (knappen «Lag ▾»).');
+                alert(T('Velg først ditt lag øverst i kalenderen (knappen «Lag ▾»).'));
                 return;
             }
 
@@ -6111,7 +6230,7 @@
                 });
             }
 
-            let cells = `<td class="p-wk">${week !== lastWeek ? week : ''}</td><td class="p-date">${day}. ${DAY_NAMES[weekday]}${absence && absencePct(absence) < 100 ? ` <small>${absencePct(absence)}%</small>` : ''}</td>`;
+            let cells = T`<td class="p-wk">${week !== lastWeek ? week : ''}</td><td class="p-date">${day}. ${DAY_NAMES[weekday]}${absence && absencePct(absence) < 100 ? ` <small>${absencePct(absence)}%</small>` : ''}</td>`;
 
             lags.forEach(lag => {
                 const code = getShiftCode(lag, date);
@@ -6123,7 +6242,7 @@
             lastWeek = week;
         }
 
-        const head = '<tr><th>Uke</th><th class="p-date-head">Dato</th>' +
+        const head = T('<tr><th>Uke</th><th class="p-date-head">Dato</th>') +
             lags.map(lag => `<th class="${lag === mine ? 'p-mine' : ''}">${escHtml(lags.length === 1 ? teamLabel(lag) : teamShort(lag))}</th>`).join('') + '</tr>';
 
         return `<section class="p-month"><h2>${MONTH_NAMES[m]}</h2>` +
@@ -6142,8 +6261,8 @@
             const hours = freeHoursForLag(year, mine, isFree);
             const st = hoursStatus(year, mine);
 
-            if (hours) meta.push(`Fritimer ${year}: ${formatHours(hours)} t`);
-            if (st.ferie.left !== null) meta.push(`Ferie igjen: ${formatHours(st.ferie.left)} t`);
+            if (hours) meta.push(T`Fritimer ${year}: ${formatHours(hours)} t`);
+            if (st.ferie.left !== null) meta.push(T`Ferie igjen: ${formatHours(st.ferie.left)} t`);
         }
 
         if (months.length < 12) {
@@ -6155,11 +6274,11 @@
         if (s.legend) {
             legend = '<div class="p-legend">' +
                 PROFILE.shifts
-                    .map(sh => `<span${s.colors ? ` class="p-legend-${sh.code}"` : ''}><b>${sh.code}</b>${shiftTimeText(sh.code, true)} · ${formatHours(sh.hours)} t</span>`).join('') +
+                    .map(sh => T`<span${s.colors ? ` class="p-legend-${sh.code}"` : ''}><b>${sh.code}</b>${shiftTimeText(sh.code, true)} · ${formatHours(sh.hours)} t</span>`).join('') +
                 (s.vacation
                     ? (ctx.typesUsed.size > 1 || !ctx.typesUsed.has('ferie')) && ctx.typesUsed.size
-                        ? [...ctx.typesUsed].map(t => `<span class="p-legend-free p-legend-${t}">Fri: ${FREE_TYPE_SHORT[t]}</span>`).join('')
-                        : '<span class="p-legend-free">Fri</span>'
+                        ? [...ctx.typesUsed].map(t => T`<span class="p-legend-free p-legend-${t}">Fri: ${FREE_TYPE_SHORT[t]}</span>`).join('')
+                        : T('<span class="p-legend-free">Fri</span>')
                     : '') +
                 (s.vacation ? [...ctx.absUsed].map(t => `<span class="p-legend-abs p-legend-abs-${t}">${ABSENCE_SHORT[t]}</span>`).join('') : '') +
                 '</div>';
@@ -6250,7 +6369,7 @@
 
         // 4) Bygg arkene
         const sheets = 12 / n;
-        const printed = new Date().toLocaleDateString('nb-NO', { day: 'numeric', month: 'numeric', year: 'numeric' });
+        const printed = new Date().toLocaleDateString(T('nb-NO'), { day: 'numeric', month: 'numeric', year: 'numeric' });
         let html = '';
 
         for (let i = 0; i < sheets; i++) {
@@ -6260,7 +6379,7 @@
                 printHeaderHtml(year, ctx, months) +
                 `<div class="p-grid" style="grid-template-columns:repeat(${best.cols},minmax(0,1fr));grid-template-rows:repeat(${best.rows},minmax(0,1fr));gap:${gap}mm">` +
                 months.map(m => monthHtml[m]).join('') + '</div>' +
-                `<div class="p-foot"><span>${sheets > 1 ? `Side ${i + 1} av ${sheets}` : ''}</span><span>Skrevet ut ${printed} · v${APP_VERSION}</span></div></div>`;
+                T`<div class="p-foot"><span>${sheets > 1 ? T`Side ${i + 1} av ${sheets}` : ''}</span><span>Skrevet ut ${printed} · v${APP_VERSION}</span></div></div>`;
         }
 
         root.innerHTML = html;
@@ -6295,25 +6414,25 @@
         const el = $('printSummary');
 
         if (!s.lags.length) {
-            el.textContent = 'Velg minst ett lag som skal vises.';
+            el.textContent = T('Velg minst ett lag som skal vises.');
             return;
         }
 
         const r = buildPrint(s);
-        const orientName = r.orient === 'landscape' ? 'liggende' : 'stående';
+        const orientName = r.orient === 'landscape' ? T('liggende') : T('stående');
 
-        const pt = String(Math.round(r.fontPt * 10) / 10).replace('.', ',');
-        const grid = s.months === 1 ? '1 måned per ark' : `${r.cols} måneder i bredden og ${r.rows} i høyden`;
+        const pt = String(Math.round(r.fontPt * 10) / 10).replace('.', LANG === 'en' ? '.' : ',');
+        const grid = s.months === 1 ? T('1 måned per ark') : T`${r.cols} måneder i bredden og ${r.rows} i høyden`;
 
-        el.textContent = `${r.sheets} ark ${s.format} ${orientName}, ${grid}. Skrift ca. ${pt} pt.` +
-            (r.fontPt < 5.5 ? ' Liten skrift: velg færre måneder, færre lag eller større papir.' : '');
+        el.textContent = T`${r.sheets} ark ${s.format} ${orientName}, ${grid}. Skrift ca. ${pt} pt.` +
+            (r.fontPt < 5.5 ? T(' Liten skrift: velg færre måneder, færre lag eller større papir.') : '');
     }
 
     function triggerPrint() {
         const s = readPrintDialog();
 
         if (!s.lags.length) {
-            alert('Velg minst ett lag som skal vises.');
+            alert(T('Velg minst ett lag som skal vises.'));
             return;
         }
 
@@ -6339,7 +6458,7 @@
     /* ================= INNSTILLINGER ================= */
     function applyTheme(isDark) {
         document.body.classList.toggle('dark-mode', isDark);
-        $('themeToggleBtn').textContent = isDark ? '☀️ Lys modus' : '🌙 Mørk modus';
+        $('themeToggleBtn').textContent = isDark ? T('☀️ Lys modus') : T('🌙 Mørk modus');
     }
 
     function toggleTheme() {
@@ -6353,7 +6472,7 @@
         const btn = $('colorCodeBtn');
 
         document.body.classList.toggle('show-shift-colors', on);
-        btn.textContent = on ? '🎨 Skiftfarger (på)' : '🎨 Skiftfarger';
+        btn.textContent = on ? T('🎨 Skiftfarger (på)') : T('🎨 Skiftfarger');
         btn.classList.toggle('btn-orange', on);
     }
 
@@ -6450,7 +6569,7 @@
         const team = myTeam();
         const onlyMine = store.get('nexans_only_my_team') === '1';
 
-        $('teamButton').textContent = team ? teamLabel(team) : 'Alle lag';
+        $('teamButton').textContent = team ? teamLabel(team) : T('Alle lag');
 
         document.querySelectorAll('.team-cell').forEach(btn => {
             btn.classList.toggle('is-selected', parseInt(btn.dataset.team, 10) === team);
@@ -6493,7 +6612,7 @@
     });
 
     /* ---------- Neste skift og hvem som jobber nå ---------- */
-    const FULL_DAY_NAMES = ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'];
+    const FULL_DAY_NAMES = [T('søndag'), T('mandag'), T('tirsdag'), T('onsdag'), T('torsdag'), T('fredag'), T('lørdag')];
     const hhmm = (d) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 
     // Første skift som ikke er ferdig. skipFreeDays = hopp over dine fridager (bare for ditt eget lag).
@@ -6533,12 +6652,12 @@
     function relativeDay(date, now, short) {
         const diff = Math.round((utcMidnight(date) - utcMidnight(now)) / MS_PER_DAY);
 
-        if (diff === 0) return 'i dag';
-        if (diff === 1) return 'i morgen';
+        if (diff === 0) return T('i dag');
+        if (diff === 1) return T('i morgen');
 
         return short
-            ? `${DAY_NAMES[date.getDay()]} ${date.getDate()}.`
-            : `${FULL_DAY_NAMES[date.getDay()]} ${date.getDate()}. ${SHORT_MONTHS[date.getMonth()]}`;
+            ? T`${DAY_NAMES[date.getDay()]} ${date.getDate()}.`
+            : T`${FULL_DAY_NAMES[date.getDay()]} ${date.getDate()}. ${SHORT_MONTHS[date.getMonth()]}`;
     }
 
     let lastTotalHours = [];
@@ -6550,16 +6669,16 @@
         const el = $('nextShift');
 
         if (!team) {
-            el.innerHTML = 'Hvem jobber nå?';
+            el.innerHTML = T('Hvem jobber nå?');
         } else {
             const next = findNextShift(team, now, true);
 
             if (!next) {
-                el.innerHTML = 'Ingen skift de neste ukene';
+                el.innerHTML = T('Ingen skift de neste ukene');
             } else if (next.ongoing) {
-                el.innerHTML = `På skift nå: <strong>${next.code}</strong>, ferdig ${relativeDay(next.end, now)} kl. ${hhmm(next.end)}`;
+                el.innerHTML = T`På skift nå: <strong>${next.code}</strong>, ferdig ${relativeDay(next.end, now)} kl. ${hhmm(next.end)}`;
             } else {
-                el.innerHTML = `Neste skift: <strong>${next.code}</strong> ${relativeDay(next.start, now)} kl. ${hhmm(next.start)}–${hhmm(next.end)}`;
+                el.innerHTML = T`Neste skift: <strong>${next.code}</strong> ${relativeDay(next.start, now)} kl. ${hhmm(next.start)}–${hhmm(next.end)}`;
             }
         }
 
@@ -6567,7 +6686,7 @@
         const chip = $('hoursChip');
 
         chip.hidden = !hours;
-        chip.textContent = `🏖️ ${formatHours(hours)} t`;
+        chip.textContent = T`🏖️ ${formatHours(hours)} t`;
 
         if (!$('infoPopup').hidden) {
             renderInfoPopup();
@@ -6580,8 +6699,8 @@
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const diff = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate()) - today) / 86400000);
 
-        if (diff === 0) return 'i dag';
-        if (diff === 1) return 'i morgen';
+        if (diff === 0) return T('i dag');
+        if (diff === 1) return T('i morgen');
 
         return `${DAY_NAMES[date.getDay()]} ${date.getDate()}.${date.getMonth() + 1}.` + (date.getFullYear() !== now.getFullYear() ? String(date.getFullYear()).slice(2) : '');
     }
@@ -6593,11 +6712,11 @@
 
         for (const lag of allTeams()) {
             const next = findNextShift(lag, now, lag === team);
-            let nowText = '<span class="info-muted">fri</span>';
+            let nowText = T('<span class="info-muted">fri</span>');
             let nextText = '–';
 
             if (next && next.ongoing) {
-                nowText = `<strong>${next.code}</strong> til ${hhmm(next.end)}`;
+                nowText = T`<strong>${next.code}</strong> til ${hhmm(next.end)}`;
                 const after = findNextShift(lag, next.end, lag === team);
                 nextText = after ? `${after.code} ${relativeDay(after.start, now, true)} ${hhmm(after.start)}` : '–';
             } else if (next) {
@@ -6609,14 +6728,14 @@
                     <td>${escHtml(teamLabel(lag))}</td>
                     <td>${nowText}</td>
                     <td>${nextText}</td>
-                    <td class="info-hours">${formatHours(lastTotalHours[lag - 1] || 0)} t</td>
+                    <td class="info-hours">${T('{} t', formatHours(lastTotalHours[lag - 1] || 0))}</td>
                 </tr>`);
         }
 
         $('infoTable').innerHTML = `
-            <thead><tr><th>Lag</th><th>Nå</th><th>Neste skift</th><th>Fri ${renderedYear}</th></tr></thead>
+            <thead><tr><th>${T('Lag')}</th><th>${T('Nå')}</th><th>${T('Neste skift')}</th><th>${T('Fri {}', renderedYear)}</th></tr></thead>
             <tbody>${rows.join('')}</tbody>`;
-        $('infoTime').textContent = `${relativeDay(now, now)} kl. ${hhmm(now)}`;
+        $('infoTime').textContent = T`${relativeDay(now, now)} kl. ${hhmm(now)}`;
 
         let line = '';
 
@@ -6624,10 +6743,10 @@
             const st = hoursStatus(renderedYear, team);
             const bits = Object.keys(FREE_TYPES)
                 .filter(type => st[type].have !== null)
-                .map(type => `${FREE_TYPE_SHORT[type]} igjen: <strong class="${st[type].left < 0 ? 'hours-negative' : ''}">${formatHours(st[type].left)} t</strong>`);
+                .map(type => T`${FREE_TYPE_SHORT[type]} igjen: <strong class="${st[type].left < 0 ? 'hours-negative' : ''}">${formatHours(st[type].left)} t</strong>`);
 
             if (st.hours.extraPaid) {
-                bits.push(`Overtid: <strong>${formatHours(st.hours.extraPaid)} t</strong>`);
+                bits.push(T`Overtid: <strong>${formatHours(st.hours.extraPaid)} t</strong>`);
             }
 
             line = bits.join(' · ');
@@ -6639,7 +6758,7 @@
         const upcoming = upcomingEvents(5);
 
         $('infoUpcoming').innerHTML = upcoming.length
-            ? '<div class="info-upcoming-head">Kommende</div>' + upcoming.map(({ ev, date, key }) =>
+            ? T('<div class="info-upcoming-head">Kommende</div>') + upcoming.map(({ ev, date, key }) =>
                 `<button type="button" class="info-upcoming-item" onclick="closeHeaderPopups(); openNoteEditor('${key}')">` +
                 `<span>${escHtml(upcomingDayText(date, now))}</span><span>${eventIcon(ev)} ${escHtml(eventLabel(ev, date))}</span></button>`).join('')
             : '';
@@ -6735,7 +6854,7 @@
     /* ---------- Skiftoppsett (editor) ----------
        Endringene gjøres i et utkast (profileDraft) og tas i bruk først når man trykker Lagre. */
     const NEW_SHIFT_COLORS = ['#fef3c7', '#e9d5ff', '#fce7f3', '#ccfbf1', '#e0e7ff', '#fee2e2', '#ecfccb', '#f1f5f9'];
-    const CYCLE_DAY_LETTERS = ['M', 'T', 'O', 'T', 'F', 'L', 'S'];
+    const CYCLE_DAY_LETTERS = LANG === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['M', 'T', 'O', 'T', 'F', 'L', 'S'];
 
     function thisMondayKey() {
         const today = new Date();
@@ -6749,13 +6868,13 @@
     }
 
     const PROFILE_TEMPLATES = [
-        { id: 'nexans', name: 'Nexans 5-skift (standard)', make: () => defaultProfile() },
+        { id: 'nexans', name: T('Nexans 5-skift (standard)'), make: () => defaultProfile() },
         {
-            id: 'kont3', name: 'Helkontinuerlig 3-skift, 5 lag (8 t)',
+            id: 'kont3', name: T('Helkontinuerlig 3-skift, 5 lag (8 t)'),
             make: () => ({
-                name: 'Helkontinuerlig 3-skift', teams: 5, teamNames: [], teamOffset: 7, refDate: thisMondayKey(),
+                name: T('Helkontinuerlig 3-skift'), teams: 5, teamNames: [], teamOffset: 7, refDate: thisMondayKey(),
                 shifts: [
-                    templateShift('F', 'Formiddag', '07:00', 8), templateShift('E', 'Ettermiddag', '15:00', 8), templateShift('N', 'Natt', '23:00', 8)
+                    templateShift('F', T('Formiddag'), '07:00', 8), templateShift('E', T('Ettermiddag'), '15:00', 8), templateShift('N', T('Natt'), '23:00', 8)
                 ],
                 cycle: [
                     ...repeatCode('F', 5), '-', '-',
@@ -6767,29 +6886,29 @@
             })
         },
         {
-            id: 'dagnatt', name: 'Dag/natt 12 t, 4 lag (2 dag, 2 natt, 4 fri)',
+            id: 'dagnatt', name: T('Dag/natt 12 t, 4 lag (2 dag, 2 natt, 4 fri)'),
             make: () => ({
-                name: 'Dag/natt 12 timer', teams: 4, teamNames: [], teamOffset: 2, refDate: thisMondayKey(),
+                name: T('Dag/natt 12 timer'), teams: 4, teamNames: [], teamOffset: 2, refDate: thisMondayKey(),
                 shifts: [
-                    { code: 'D', name: 'Dag', start: '07:00', hours: 12, color: '#fef3c7' },
-                    { code: 'N', name: 'Natt', start: '19:00', hours: 12, color: '#dbeafe' }
+                    { code: 'D', name: T('Dag'), start: '07:00', hours: 12, color: '#fef3c7' },
+                    { code: 'N', name: T('Natt'), start: '19:00', hours: 12, color: '#dbeafe' }
                 ],
                 cycle: ['D', 'D', 'N', 'N', '-', '-', '-', '-']
             })
         },
         {
-            id: 'toskift', name: '2-skift, 2 lag (dag/kveld, man–fre)',
+            id: 'toskift', name: T('2-skift, 2 lag (dag/kveld, man–fre)'),
             make: () => ({
-                name: '2-skift', teams: 2, teamNames: [], teamOffset: 7, refDate: thisMondayKey(),
-                shifts: [templateShift('F', 'Formiddag', '06:00', 8), templateShift('E', 'Ettermiddag', '14:00', 8)],
+                name: T('2-skift'), teams: 2, teamNames: [], teamOffset: 7, refDate: thisMondayKey(),
+                shifts: [templateShift('F', T('Formiddag'), '06:00', 8), templateShift('E', T('Ettermiddag'), '14:00', 8)],
                 cycle: [...repeatCode('F', 5), '-', '-', ...repeatCode('E', 5), '-', '-']
             })
         },
         {
-            id: 'dagtid', name: 'Dagtid, 1 lag (man–fre)',
+            id: 'dagtid', name: T('Dagtid, 1 lag (man–fre)'),
             make: () => ({
-                name: 'Dagtid', teams: 1, teamNames: [], teamOffset: 0, refDate: thisMondayKey(),
-                shifts: [{ code: 'D', name: 'Dag', start: '07:00', hours: 7.5, color: '#fef3c7' }],
+                name: T('Dagtid'), teams: 1, teamNames: [], teamOffset: 0, refDate: thisMondayKey(),
+                shifts: [{ code: 'D', name: T('Dag'), start: '07:00', hours: 7.5, color: '#fef3c7' }],
                 cycle: [...repeatCode('D', 5), '-', '-']
             })
         }
@@ -6802,7 +6921,7 @@
         profileDraft = JSON.parse(JSON.stringify(PROFILE));
         profileBrush = profileDraft.shifts[0] ? profileDraft.shifts[0].code : '-';
 
-        $('profileTemplate').innerHTML = '<option value="">Velg en mal …</option>' +
+        $('profileTemplate').innerHTML = T('<option value="">Velg en mal …</option>') +
             PROFILE_TEMPLATES.map(t => `<option value="${t.id}">${escHtml(t.name)}</option>`).join('');
         $('profileTeams').innerHTML = Array.from({ length: MAX_TEAMS }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
 
@@ -6846,29 +6965,29 @@
     function renderProfileDialog() {
         const p = profileDraft;
 
-        $('profileName').value = p.name;
+        $('profileName').value = T(p.name);
         $('profileTeams').value = String(p.teams);
         $('profileOffset').value = p.teamOffset;
         $('profileLength').value = p.cycle.length;
         $('profileRef').value = p.refDate;
 
         $('profileShifts').innerHTML =
-            '<div class="profile-shift profile-shift-head"><span>Kode</span><span>Navn</span><span>Start</span><span>Timer</span><span>Farge</span><span></span></div>' +
+            T('<div class="profile-shift profile-shift-head"><span>Kode</span><span>Navn</span><span>Start</span><span>Timer</span><span>Farge</span><span></span></div>') +
             p.shifts.map((s, i) => `
             <div class="profile-shift" data-index="${i}">
-                <label class="ps-code"><span>Kode</span><input type="text" class="modal-input" data-field="code" value="${escHtml(s.code)}" maxlength="3" autocapitalize="characters"></label>
-                <label class="ps-name"><span>Navn</span><input type="text" class="modal-input" data-field="name" value="${escHtml(s.name)}" maxlength="30"></label>
-                <label class="ps-start"><span>Start</span><input type="time" class="modal-input" data-field="start" value="${s.start}"></label>
-                <label class="ps-hours"><span>Timer</span><input type="text" class="modal-input" data-field="hours" value="${formatHours(s.hours)}" inputmode="decimal"></label>
-                <label class="ps-color"><span>Farge</span><input type="color" data-field="color" value="${s.color}"></label>
-                <button type="button" class="profile-del" onclick="removeProfileShift(${i})" aria-label="Fjern skift" title="Fjern skift" ${p.shifts.length < 2 ? 'disabled' : ''}>✕</button>
+                <label class="ps-code"><span>${T('Kode')}</span><input type="text" class="modal-input" data-field="code" value="${escHtml(s.code)}" maxlength="3" autocapitalize="characters"></label>
+                <label class="ps-name"><span>${T('Navn')}</span><input type="text" class="modal-input" data-field="name" value="${escHtml(T(s.name))}" maxlength="30"></label>
+                <label class="ps-start"><span>${T('Start')}</span><input type="time" class="modal-input" data-field="start" value="${s.start}"></label>
+                <label class="ps-hours"><span>${T('Timer')}</span><input type="text" class="modal-input" data-field="hours" value="${formatHours(s.hours)}" inputmode="decimal"></label>
+                <label class="ps-color"><span>${T('Farge')}</span><input type="color" data-field="color" value="${s.color}"></label>
+                <button type="button" class="profile-del" onclick="removeProfileShift(${i})" aria-label="${T('Fjern skift')}" title="${T('Fjern skift')}" ${p.shifts.length < 2 ? 'disabled' : ''}>✕</button>
             </div>`).join('');
 
         $('profileAddShift').disabled = p.shifts.length >= MAX_SHIFTS;
 
         const names = $('profileTeamNames');
         names.innerHTML = Array.from({ length: p.teams }, (_, i) => `
-            <label>Lag ${i + 1}<input type="text" class="modal-input" data-team="${i}" maxlength="12" placeholder="Lag ${i + 1}" value="${escHtml(p.teamNames[i] || '')}"></label>`).join('');
+            <label>${T('Lag {}', i + 1)}<input type="text" class="modal-input" data-team="${i}" maxlength="12" placeholder="${T('Lag {}', i + 1)}" value="${escHtml(p.teamNames[i] || '')}"></label>`).join('');
 
         renderProfileCycle();
     }
@@ -6882,8 +7001,8 @@
             profileBrush = '-';
         }
 
-        $('profileBrushes').innerHTML = [{ code: '-', name: 'Fri' }, ...p.shifts].map(s =>
-            `<button type="button" data-code="${escHtml(s.code)}" class="${s.code === profileBrush ? 'active' : ''}" style="${draftChipStyle(s.code) || 'background:var(--th-bg);color:var(--text-main);'}" title="${escHtml(s.name)}">${s.code === '-' ? 'Fri' : escHtml(s.code)}</button>`).join('');
+        $('profileBrushes').innerHTML = [{ code: '-', name: T('Fri') }, ...p.shifts].map(s =>
+            `<button type="button" data-code="${escHtml(s.code)}" class="${s.code === profileBrush ? 'active' : ''}" style="${draftChipStyle(s.code) || 'background:var(--th-bg);color:var(--text-main);'}" title="${escHtml(T(s.name))}">${s.code === '-' ? T('Fri') : escHtml(s.code)}</button>`).join('');
 
         // Rutenett med 7 dager per rad. Første rad begynner på ukedagen til første dag i syklusen.
         let html = '<span></span>' + CYCLE_DAY_LETTERS.map((d, i) => `<span class="pc-dayname">${d}</span>`).join('');
@@ -6916,7 +7035,7 @@
         const shifts = p.cycle.filter(c => c !== '-').length;
         const perWeek = hours / p.cycle.length * 7;
 
-        $('profileStats').textContent = `${shifts} skift og ${formatHours(hours)} timer per syklus · snitt ${formatHours(perWeek)} t per uke for hvert lag`;
+        $('profileStats').textContent = T`${shifts} skift og ${formatHours(hours)} timer per syklus · snitt ${formatHours(perWeek)} t per uke for hvert lag`;
     }
 
     function renderProfilePreview() {
@@ -6959,7 +7078,7 @@
         const used = new Set(p.shifts.map(s => s.code));
         const code = ['A', 'B', 'C', 'D', 'K', 'M', 'X', 'Y', 'Z', 'S1', 'S2', 'S3', 'S4'].find(c => !used.has(c));
 
-        p.shifts.push({ code, name: 'Nytt skift', start: '08:00', hours: 8, color: NEW_SHIFT_COLORS[p.shifts.length % NEW_SHIFT_COLORS.length] });
+        p.shifts.push({ code, name: T('Nytt skift'), start: '08:00', hours: 8, color: NEW_SHIFT_COLORS[p.shifts.length % NEW_SHIFT_COLORS.length] });
         profileBrush = code;
         renderProfileDialog();
     }
@@ -6974,7 +7093,7 @@
 
         const inUse = p.cycle.filter(c => c === s.code).length;
 
-        if (inUse && !confirm(`${s.code} brukes på ${inUse} dager i syklusen. De blir fridager. Fjerne skiftet?`)) {
+        if (inUse && !confirm(T`${s.code} brukes på ${inUse} dager i syklusen. De blir fridager. Fjerne skiftet?`)) {
             return;
         }
 
@@ -7028,7 +7147,7 @@
                 const taken = profileDraft.shifts.some(o => o !== s && o.code === value);
 
                 if (!SHIFT_CODE_RE.test(value) || taken) {
-                    alert(taken ? 'Koden er allerede i bruk.' : 'Koden må være 1–3 bokstaver eller tall, f.eks. D, N2 eller KV.');
+                    alert(taken ? T('Koden er allerede i bruk.') : T('Koden må være 1–3 bokstaver eller tall, f.eks. D, N2 eller KV.'));
                     e.target.value = s.code;
                     return;
                 }
@@ -7047,7 +7166,7 @@
                 if (h >= 0.25 && h <= 24) {
                     s.hours = Math.round(h * 100) / 100;
                 } else {
-                    alert('Skriv antall timer mellom 0,25 og 24, f.eks. 8 eller 7,5.');
+                    alert(T('Skriv antall timer mellom 0,25 og 24, f.eks. 8 eller 7,5.'));
                 }
 
                 e.target.value = formatHours(s.hours);
@@ -7130,17 +7249,17 @@
 
     function saveProfile() {
         // Navnefeltet kan ha fokus uten change-hendelse
-        profileDraft.name = $('profileName').value.trim() || 'Mitt skiftoppsett';
+        profileDraft.name = $('profileName').value.trim() || T('Mitt skiftoppsett');
 
         const clean = normalizeProfile(profileDraft);
 
         if (!clean) {
-            alert('Noe i oppsettet er ikke gyldig. Sjekk kodene, tidene og timene.');
+            alert(T('Noe i oppsettet er ikke gyldig. Sjekk kodene, tidene og timene.'));
             return;
         }
 
         if (!clean.cycle.some(c => c !== '-')) {
-            alert('Syklusen har ingen skift. Fyll ut minst én dag.');
+            alert(T('Syklusen har ingen skift. Fyll ut minst én dag.'));
             return;
         }
 
@@ -7165,7 +7284,7 @@
     }
 
     function updateProfileInfo() {
-        $('profileInfo').textContent = `${appTitle()} · ${TEAM_COUNT} lag · syklus ${PROFILE.cycle.length} dager`;
+        $('profileInfo').textContent = T`${appTitle()} · ${TEAM_COUNT} lag · syklus ${PROFILE.cycle.length} dager`;
     }
 
     /* ---------- Temafarge ----------
@@ -7173,16 +7292,16 @@
        printOn = tekst i toppfeltet på utskrift. Alle har god kontrast. Egen farge: tekstfargene
        regnes ut automatisk, så kontrasten alltid blir god. */
     const ACCENT_THEMES = [
-        { id: 'nexans', name: 'Nexans oransje', accent: '#FF5100', on: '#ffffff', inkLight: '#FF5100', inkDark: '#FF5100', printOn: '#000000' },
-        { id: 'nexans-dark-text', name: 'Oransje, mørk tekst', accent: '#FF5100', on: '#111111', inkLight: '#C2410C', inkDark: '#FF7A3D', printOn: '#000000' },
-        { id: 'burnt', name: 'Brent oransje', accent: '#C2410C', on: '#ffffff', inkLight: '#C2410C', inkDark: '#FB923C', printOn: '#ffffff' },
-        { id: 'red', name: 'Rød', accent: '#B91C1C', on: '#ffffff', inkLight: '#B91C1C', inkDark: '#F87171', printOn: '#ffffff' },
-        { id: 'wine', name: 'Vinrød', accent: '#881337', on: '#ffffff', inkLight: '#881337', inkDark: '#FB7185', printOn: '#ffffff' },
-        { id: 'magenta', name: 'Magenta', accent: '#BE185D', on: '#ffffff', inkLight: '#BE185D', inkDark: '#F472B6', printOn: '#ffffff' },
-        { id: 'purple', name: 'Lilla', accent: '#6D28D9', on: '#ffffff', inkLight: '#6D28D9', inkDark: '#A78BFA', printOn: '#ffffff' },
-        { id: 'gold', name: 'Gull, mørk tekst', accent: '#EAB308', on: '#111111', inkLight: '#A16207', inkDark: '#FACC15', printOn: '#000000' },
-        { id: 'slate', name: 'Skifergrå', accent: '#475569', on: '#ffffff', inkLight: '#475569', inkDark: '#CBD5E1', printOn: '#ffffff' },
-        { id: 'graphite', name: 'Grafitt', accent: '#1F2937', on: '#ffffff', inkLight: '#1F2937', inkDark: '#D1D5DB', printOn: '#ffffff' }
+        { id: 'nexans', name: T('Nexans oransje'), accent: '#FF5100', on: '#ffffff', inkLight: '#FF5100', inkDark: '#FF5100', printOn: '#000000' },
+        { id: 'nexans-dark-text', name: T('Oransje, mørk tekst'), accent: '#FF5100', on: '#111111', inkLight: '#C2410C', inkDark: '#FF7A3D', printOn: '#000000' },
+        { id: 'burnt', name: T('Brent oransje'), accent: '#C2410C', on: '#ffffff', inkLight: '#C2410C', inkDark: '#FB923C', printOn: '#ffffff' },
+        { id: 'red', name: T('Rød'), accent: '#B91C1C', on: '#ffffff', inkLight: '#B91C1C', inkDark: '#F87171', printOn: '#ffffff' },
+        { id: 'wine', name: T('Vinrød'), accent: '#881337', on: '#ffffff', inkLight: '#881337', inkDark: '#FB7185', printOn: '#ffffff' },
+        { id: 'magenta', name: T('Magenta'), accent: '#BE185D', on: '#ffffff', inkLight: '#BE185D', inkDark: '#F472B6', printOn: '#ffffff' },
+        { id: 'purple', name: T('Lilla'), accent: '#6D28D9', on: '#ffffff', inkLight: '#6D28D9', inkDark: '#A78BFA', printOn: '#ffffff' },
+        { id: 'gold', name: T('Gull, mørk tekst'), accent: '#EAB308', on: '#111111', inkLight: '#A16207', inkDark: '#FACC15', printOn: '#000000' },
+        { id: 'slate', name: T('Skifergrå'), accent: '#475569', on: '#ffffff', inkLight: '#475569', inkDark: '#CBD5E1', printOn: '#ffffff' },
+        { id: 'graphite', name: T('Grafitt'), accent: '#1F2937', on: '#ffffff', inkLight: '#1F2937', inkDark: '#D1D5DB', printOn: '#ffffff' }
     ];
 
     // Gjør en farge lysere/mørkere til den har nok kontrast mot bakgrunnen
@@ -7203,7 +7322,7 @@
         const on = contrast(accent, '#ffffff') >= contrast(accent, '#111111') ? '#ffffff' : '#111111';
 
         return {
-            id: 'custom', name: 'Egen farge', accent, on,
+            id: 'custom', name: T('Egen farge'), accent, on,
             inkLight: inkFor(accent, '#ffffff', 3.2),
             inkDark: inkFor(accent, '#16181d', 4.5),
             printOn: on === '#ffffff' ? '#ffffff' : '#000000'
@@ -7284,7 +7403,7 @@
     });
 
     // Minste bredde en måned trenger før vi viser færre måneder i bredden (mindre når bare mitt lag vises)
-    const minMonthWidth = () => (document.body.dataset.onlyLag ? 160 : 150 + 30 * TEAM_COUNT);
+    const minMonthWidth = () => (document.body.dataset.onlyLag ? 160 : 130 + 30 * TEAM_COUNT);
 
     function updateColumns(val) {
         const slider = $('columnSlider');
@@ -7295,7 +7414,8 @@
 
         const wanted = parseInt(val !== undefined ? val : slider.value, 10);
         const container = $('yearContainer');
-        const availableWidth = container.offsetWidth || window.innerWidth - 30;
+        const cs = getComputedStyle(container);
+        const availableWidth = (container.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) || window.innerWidth - 30;
         const gap = 15;
         const maxFit = Math.max(1, Math.floor((availableWidth + gap) / (minMonthWidth() + gap)));
         let cols = Math.min(wanted, maxFit);
@@ -7311,8 +7431,8 @@
         }
 
         $('sliderVal').textContent = wanted > cols
-            ? `${wanted} mnd (viser ${cols} i bredden)`
-            : `${wanted} mnd`;
+            ? T`${wanted} mnd (viser ${cols} i bredden)`
+            : T`${wanted} mnd`;
     }
 
     /* ================= NAVIGASJON ================= */
@@ -7343,7 +7463,7 @@
 
         setTimeout(() => {
             if (!scrollToTodayRow(true)) {
-                alert('Dagens dato finnes ikke i det valgte kalenderåret.');
+                alert(T('Dagens dato finnes ikke i det valgte kalenderåret.'));
             }
         }, 60);
     }
@@ -7354,10 +7474,10 @@
         const hasVacation = hours.some(h => h > 0);
 
         lastTotalHours = hours;
-        $('markBarHours').textContent = myShift > 0 ? `${hours[myShift - 1]} t fri` : '';
+        $('markBarHours').textContent = myShift > 0 ? T`${formatHours(hours[myShift - 1])} t fri` : '';
 
         if (!hasVacation) {
-            summary.innerHTML = '<span style="color: #718096; font-size: 11px; font-style: italic;">Skriv inn uker eller dager for å telle timer</span>';
+            summary.innerHTML = T('<span style="color: #718096; font-size: 11px; font-style: italic;">Skriv inn uker eller dager for å telle timer</span>');
             return;
         }
 
@@ -7367,14 +7487,14 @@
                 .filter(type => st[type].used > 0 || st[type].have !== null)
                 .map(type => {
                     const left = st[type].left;
-                    return `<div class="hours-badge">${FREE_TYPE_SHORT[type]}: <span>${formatHours(st[type].used)} t</span>` +
-                        (left === null ? '' : ` · igjen <span class="${left < 0 ? 'hours-negative' : ''}">${formatHours(left)} t</span>`) + '</div>';
+                    return T`<div class="hours-badge">${FREE_TYPE_SHORT[type]}: <span>${formatHours(st[type].used)} t</span>` +
+                        (left === null ? '' : T` · igjen <span class="${left < 0 ? 'hours-negative' : ''}">${formatHours(left)} t</span>`) + '</div>';
                 });
 
-            summary.innerHTML = `<div class="hours-badge active-team-badge">Dine fridagstimer (${escHtml(teamLabel(myShift))}): <span>${formatHours(hours[myShift - 1])} timer</span></div>` +
+            summary.innerHTML = T`<div class="hours-badge active-team-badge">Dine fridagstimer (${escHtml(teamLabel(myShift))}): <span>${formatHours(hours[myShift - 1])} timer</span></div>` +
                 (parts.length > 1 || st.ferie.have !== null ? parts.join('') : '');
         } else {
-            summary.innerHTML = hours.map((h, i) => `<div class="hours-badge">${escHtml(teamLabel(i + 1))}: <span>${formatHours(h)}t</span></div>`).join('');
+            summary.innerHTML = hours.map((h, i) => T`<div class="hours-badge">${escHtml(teamLabel(i + 1))}: <span>${formatHours(h)}t</span></div>`).join('');
         }
     }
 
@@ -7401,11 +7521,11 @@
 
         for (const lag of allTeams()) {
             const active = lag === myShift ? ' my-shift-column-active' : '';
-            const label = teamName(lag) ? escHtml(teamName(lag)) : `<span class="lag-label">Lag </span>${lag}`;
+            const label = teamName(lag) ? escHtml(teamName(lag)) : T`<span class="lag-label">Lag </span>${lag}`;
             lagHeaders += `<th class="th-shift-header lag-col-${lag}${active}">${label}</th>`;
         }
 
-        const tableHead = `<thead><tr><th class="th-week" style="width: 25px; text-align: center;">Uke</th><th class="th-date" style="width: 125px;">Dato</th>${lagHeaders}</tr></thead>`;
+        const tableHead = T`<thead><tr><th class="th-week" style="width: 25px; text-align: center;">Uke</th><th class="th-date" style="width: 125px;">Dato</th>${lagHeaders}</tr></thead>`;
 
         let lastWeek = null;
         renderedTodayKey = todayKey;
@@ -7475,7 +7595,7 @@
                 dateCell.className = 'date-cell-clickable';
                 dateCell.title = cellTitle;
                 dateCell.dataset.date = key;
-                dateCell.textContent = `${day}. ${DAY_NAMES[weekday]}`;
+                dateCell.textContent = T`${day}. ${DAY_NAMES[weekday]}`;
 
                 if (weekday === 0 || weekday === 6) {
                     dateCell.classList.add('weekend-text');
@@ -7501,7 +7621,7 @@
                 }
 
                 if (key === todayKey) {
-                    appendSpan(dateCell, 'today-indicator', 'I dag');
+                    appendSpan(dateCell, 'today-indicator', T('I dag'));
                 }
 
                 const note = calendarNotes[key];
@@ -7795,6 +7915,8 @@
     }, 60 * 1000);
 
     /* ================= OPPSTART ================= */
+    translateStatic();
+    $('langSelect').value = LANG;
     updateYearButton();
     currentAccentTheme = applyAccentTheme(store.get('nexans_accent_theme'));
     renderTeamControls();
